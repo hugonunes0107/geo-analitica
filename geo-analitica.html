@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometria Analítica e Cálculo Vetorial — do eixo ao espaço</title>
+<style>
+/* =====================================================================
+   ESTILOS — paleta sóbria, tipografia grande e contraste alto (projetor)
+   ===================================================================== */
+:root{
+  --bg:#f1f5fa; --panel:#ffffff; --ink:#0f1b2d; --muted:#4a5a74; --line:#d3dbe8;
+  --accent:#0b6bcb; --accent2:#0f9d6b; --navy:#0f2742;
+  --x:#d62828; --y:#2a9d3f; --z:#1d4ed8; --pt:#f4b400;
+  --u:#1f6feb; --v:#f77f00; --res:#7b2cbf; --ver:#c026d3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.f{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.07em;white-space:nowrap}
+sub,sup{line-height:0}
+
+/* ---------- Cabeçalho fixo: título, navegação, progresso ---------- */
+header#top{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.brandrow{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.brandrow h1{font-size:20px;margin:0;flex:1;min-width:240px;font-weight:700;letter-spacing:.2px}
+#etapaTxt{font-weight:700;background:rgba(255,255,255,.16);padding:4px 14px;border-radius:99px;white-space:nowrap}
+.navbtn{font:inherit;font-weight:600;font-size:16px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:5px 12px;cursor:pointer}
+.navbtn:hover{background:rgba(255,255,255,.28)}
+#tabs{display:flex;gap:4px;padding:0 12px;overflow-x:auto}
+.tabbtn{font:inherit;font-size:16px;font-weight:600;color:#cfe0f5;background:transparent;border:0;border-bottom:4px solid transparent;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.tabbtn .n{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:rgba(255,255,255,.2);margin-right:6px;font-size:14px}
+.tabbtn:hover{color:#fff}
+.tabbtn.on{color:#fff;border-bottom-color:#ffd23f}
+.tabbtn.on .n{background:#ffd23f;color:#0f2742}
+#prog{display:flex;gap:4px;padding:2px 14px 8px}
+#prog .seg{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.2);cursor:pointer}
+#prog .seg.done{background:#5bd6a6}
+#prog .seg.cur{background:#ffd23f}
+
+/* ---------- Abas e layout ---------- */
+.tab{display:none}
+.tab.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:16px;padding:16px;max-width:1800px;margin:0 auto;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.enun{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px 14px;font-size:17px}
+.enun h2{font-size:23px;margin:12px 0 8px;color:var(--navy)}
+.enun h3{font-size:18px;margin:12px 0 4px;color:var(--accent)}
+.enun p{margin:8px 0}
+.def{background:#eef5ff;border-left:5px solid var(--accent);padding:8px 12px;border-radius:0 9px 9px 0}
+.obs{background:#fff7e0;border-left:5px solid var(--pt);padding:8px 12px;border-radius:0 9px 9px 0}
+.try{background:#e9f8f1;border-left:5px solid var(--accent2);padding:8px 12px;border-radius:0 9px 9px 0}
+.formula{display:block;text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.25em;margin:8px 0;padding:6px;background:#f6f8fc;border-radius:8px}
+.work{display:flex;flex-direction:column;gap:12px;min-width:0}
+canvas.cv{width:100%;height:min(60vh,620px);min-height:340px;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;display:block}
+.legend{font-size:15px;color:var(--muted);padding:2px 6px}
+.legend .sw{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin:0 6px 0 14px}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.row{display:grid;grid-template-columns:minmax(120px,170px) 1fr 86px;align-items:center;gap:12px;margin:7px 0}
+.row label{font-weight:700;font-size:17px}
+.row input[type=range]{width:100%;height:30px;accent-color:var(--accent);cursor:pointer}
+.num{width:86px;font:inherit;font-weight:700;padding:4px 6px;border:2px solid var(--line);border-radius:8px;text-align:right}
+.btnbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:8px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.sec{background:#e4ebf6;color:#12304f}
+.btn.on{outline:3px solid #ffd23f;background:#0f2742;color:#fff}
+.btn.sm{font-size:14px;padding:5px 11px}
+.btn:disabled{opacity:.4;cursor:default}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pill{font:inherit;font-weight:700;font-size:16px;padding:7px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;color:#12304f;cursor:pointer}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.info{background:#0f2742;color:#fff;border-radius:14px;padding:10px 16px;font-size:18px;line-height:1.6}
+.info b{color:#ffd23f}
+.info .f{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:inherit;font-size:15px;font-weight:700;padding:4px 10px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:default}
+.chip:hover{background:#fff0bf;border-color:var(--pt)}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;color:#fff}
+.badge.pos{background:#16a34a}.badge.zero{background:#d97706}.badge.neg{background:#dc2626}
+
+/* ---------- Passo a passo ---------- */
+.steps{background:#f4f8ff;border:2px solid #c9dcf5;border-radius:12px;padding:8px 12px;margin:8px 0}
+.steps-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.steps-title{font-weight:800;flex:1;min-width:150px;color:var(--navy)}
+.steps-list{margin:8px 0 2px;padding-left:24px}
+.steps-list li{margin:7px 0;padding:6px 8px;border-radius:8px;opacity:.72}
+.steps-list li.cur{opacity:1;background:#fff;box-shadow:0 0 0 2px var(--accent);animation:pop .45s}
+@keyframes pop{from{transform:translateX(-8px);opacity:.2}to{transform:none;opacity:1}}
+table.det{border-collapse:collapse;margin:6px auto;border-left:3px solid var(--ink);border-right:3px solid var(--ink);font-family:"Cambria Math","STIX Two Math",serif}
+table.det td{padding:2px 14px;text-align:center}
+table.tbl{border-collapse:collapse;width:100%;margin:8px 0}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.tbl th{background:#eaf1fb}
+table.tbl td input{width:80px;font:inherit;font-weight:700;padding:3px 5px;border:2px solid var(--line);border-radius:7px;text-align:right}
+table.cmp{border-collapse:collapse;width:100%;color:#fff}
+table.cmp td{padding:4px 8px;vertical-align:top;width:33%;border-left:1px solid #ffffff44}
+table.cmp td:first-child{border-left:0}
+
+/* ---------- Barra de escalar (Aba 7c) ---------- */
+.scalebar{position:relative;display:flex;height:58px;border-radius:10px;overflow:hidden;margin:10px 0 4px;font-size:13px;text-align:center;line-height:1.15}
+.scalebar .z{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;padding:2px}
+.scalebar .z1{flex:2;background:#b91c1c}.scalebar .z2{flex:1;background:#ea580c}
+.scalebar .z3{flex:1;background:#0d9488}.scalebar .z4{flex:2;background:#1d4ed8}
+.scalebar .mk{position:absolute;top:0;bottom:0;width:5px;background:#fff;box-shadow:0 0 0 2px #000}
+
+/* ---------- Síntese ---------- */
+.synwrap{max-width:1500px;margin:0 auto;padding:16px}
+.synwrap svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.node{cursor:pointer}
+.node .bg{fill:#f4f8ff;stroke:#0b6bcb;stroke-width:2.5}
+.node:hover .bg{fill:#dcebff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.card h3{margin:2px 0 4px;font-size:19px;color:var(--navy)}
+.card .formula{font-size:1.12em}
+@media print{
+  header#top,.layout,.noprint{display:none!important}
+  .tab{display:none!important}#tab8{display:block!important}
+  body{background:#fff;font-size:13px}.synwrap{padding:0}
+  .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="brandrow">
+    <h1>Geometria Analítica e Cálculo Vetorial — do eixo ao espaço</h1>
+    <button class="navbtn" id="btnPrev">◀ Etapa anterior</button>
+    <span id="etapaTxt">Etapa 1 de 8</span>
+    <button class="navbtn" id="btnNext">Próxima etapa ▶</button>
+  </div>
+  <nav id="tabs"></nav>
+  <div id="prog"></div>
+</header>
+
+<main>
+
+<!-- =================================================================
+     ABA 1 — RETA ORIENTADA
+     ================================================================= -->
+<section class="tab active" id="tab1">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 1 · Reta orientada</h2>
+   <p>Tudo começa com a intuição mais simples da geometria: dois pontos distintos e o caminho reto entre eles.</p>
+   <p class="def"><b>Segmento de reta.</b> Dados dois pontos distintos <i>A</i> e <i>B</i>, o segmento <span class="f">AB</span> é o conjunto dos pontos da reta que estão entre <i>A</i> e <i>B</i>. Seu <b>comprimento</b> é a distância <span class="f">|AB|</span>.</p>
+   <p class="def"><b>Segmento orientado.</b> Escolher um dos dois sentidos de percurso — <span class="f">A → B</span> ou <span class="f">B → A</span> — transforma o segmento em um <b>segmento orientado</b>. O ponto de partida é a <b>origem</b>; o ponto de chegada é a <b>extremidade</b>.</p>
+   <p class="obs"><b>Observe:</b> <span class="f">|AB| = |BA|</span>, mas os segmentos orientados <span class="f">AB</span> e <span class="f">BA</span> são diferentes: o <b>sentido</b> faz parte da informação.</p>
+   <p class="try">▶ <b>Experimente:</b> arraste <i>A</i> e <i>B</i>. Inverta o sentido. Congele o comprimento e veja o que muda (posição e sentido) e o que fica (o comprimento).</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv1"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--u)"></span>seta AB (A → B)<span class="sw" style="background:var(--v)"></span>seta BA (B → A)<span class="sw" style="background:#9aa8bf"></span>segmento / reta suporte</div>
+   <div class="controls" id="ctl1"></div>
+   <div class="info" id="info1"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 2 — RETA NUMÉRICA
+     ================================================================= -->
+<section class="tab" id="tab2">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 2 · Reta numérica (1D)</h2>
+   <p class="def"><b>Eixo (reta numérica).</b> Uma reta orientada com um ponto fixo <i>O</i> (<b>origem</b>) e uma <b>unidade de medida</b> <i>u</i> (um segmento padrão).</p>
+   <p class="def"><b>Coordenada.</b> A cada ponto <i>P</i> do eixo corresponde um único número real <i>x</i> tal que
+     <span class="formula">|OP| = |x| · u</span>
+     com <i>x</i> &gt; 0 se <i>P</i> está no sentido da seta, <i>x</i> &lt; 0 no sentido contrário e <i>x</i> = 0 se <i>P</i> = <i>O</i>.</p>
+   <p class="def"><b>Distância em 1D.</b> Se <i>A</i> tem coordenada <i>x<sub>A</sub></i> e <i>B</i> tem <i>x<sub>B</sub></i>:
+     <span class="formula">d(A, B) = |x<sub>B</sub> − x<sub>A</sub>|</span></p>
+   <p class="obs">O módulo garante que a distância não depende do sentido em que percorremos: <span class="f">d(A,B) = d(B,A)</span>.</p>
+   <p class="try">▶ Mude a unidade <i>u</i> e veja o eixo "esticar". Depois use o passo a passo para calcular <span class="f">d(A,B)</span>.</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv2"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--pt)"></span>ponto P<span class="sw" style="background:var(--u)"></span>ponto A<span class="sw" style="background:var(--v)"></span>ponto B<span class="sw" style="background:var(--res)"></span>distância d(A,B)</div>
+   <div class="controls" id="ctl2"></div>
+   <div class="info" id="info2"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 3 — PLANO CARTESIANO
+     ================================================================= -->
+<section class="tab" id="tab3">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 3 · Plano cartesiano (2D)</h2>
+   <p class="def"><b>Construção.</b> Tomamos <b>duas retas orientadas perpendiculares</b>, com a <b>mesma origem</b> <i>O</i> e a <b>mesma unidade</b>: o eixo <i>x</i> (abscissas) e o eixo <i>y</i> (ordenadas). Isso é um <b>sistema de coordenadas cartesianas</b> no plano.</p>
+   <p class="def"><b>Par ordenado.</b> Projetando <i>P</i> perpendicularmente sobre os eixos obtemos <i>x</i> e <i>y</i>:
+     <span class="formula">P = (x, y)</span>
+     Cada ponto do plano ↔ um único par ordenado de reais.</p>
+   <p class="def"><b>Quadrantes.</b> Os eixos dividem o plano em quatro regiões: I (+,+), II (−,+), III (−,−), IV (+,−).</p>
+   <p class="def"><b>Distância.</b> Para <i>A</i>(x<sub>A</sub>, y<sub>A</sub>) e <i>B</i>(x<sub>B</sub>, y<sub>B</sub>), o triângulo retângulo de catetos Δx e Δy e hipotenusa <i>AB</i> dá, por Pitágoras:
+     <span class="formula">d(A, B) = √(Δx² + Δy²)</span>
+     com Δx = x<sub>B</sub> − x<sub>A</sub> e Δy = y<sub>B</sub> − y<sub>A</sub>.</p>
+   <p class="try">▶ Passe o mouse nos rótulos dos quadrantes. Na aba "Distância", avance os passos: os <b>catetos</b> surgem antes da <b>hipotenusa</b>.</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv3"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--x)"></span>eixo x / Δx<span class="sw" style="background:var(--y)"></span>eixo y / Δy<span class="sw" style="background:var(--res)"></span>distância (hipotenusa)<span class="sw" style="background:var(--pt)"></span>pontos</div>
+   <div class="controls" id="ctl3"></div>
+   <div class="info" id="info3"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 4 — ESPAÇO CARTESIANO R³
+     ================================================================= -->
+<section class="tab" id="tab4">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 4 · Espaço cartesiano R³</h2>
+   <p class="def"><b>Construção.</b> Acrescentamos um terceiro eixo <i>z</i>, perpendicular ao plano <i>xy</i> pela origem, com a mesma unidade. Os três eixos orientados formam um <b>triedro</b> (orientado pela regra da mão direita: <i>x × y</i> aponta para <i>z</i>).</p>
+   <p class="def"><b>Terno ordenado.</b>
+     <span class="formula">P = (x, y, z)</span>
+     As projeções de <i>P</i> nos planos <i>xy</i>, <i>xz</i> e <i>yz</i> (e nos eixos) formam um paralelepípedo com vértices em <i>O</i> e <i>P</i>.</p>
+   <p class="def"><b>Octantes.</b> Os três planos coordenados dividem o espaço em 8 regiões, conforme os sinais de (x, y, z).</p>
+   <p class="def"><b>Distância.</b> Pitágoras duas vezes: primeiro no plano <i>xy</i>, depois com a altura Δz:
+     <span class="formula">d<sub>xy</sub> = √(Δx² + Δy²) &nbsp;→&nbsp; d = √(d<sub>xy</sub>² + Δz²)</span></p>
+   <p class="try">▶ <b>Arraste no desenho para girar</b> (roda do mouse = zoom). Compare 1D, 2D e 3D lado a lado.</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv4"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--x)"></span>eixo x<span class="sw" style="background:var(--y)"></span>eixo y<span class="sw" style="background:var(--z)"></span>eixo z<span class="sw" style="background:var(--pt)"></span>ponto<span class="sw" style="background:var(--res)"></span>distância</div>
+   <div class="controls" id="ctl4"></div>
+   <div class="info" id="info4"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 5 — PONTOS E DISTÂNCIAS (R^n)
+     ================================================================= -->
+<section class="tab" id="tab5">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 5 · Pontos e distâncias em Rⁿ</h2>
+   <p>As três fórmulas anteriores têm a mesma cara. Vamos juntá-las numa só.</p>
+   <p class="def"><b>Distância em Rⁿ.</b> Para <i>A</i> = (a<sub>1</sub>, …, a<sub>n</sub>) e <i>B</i> = (b<sub>1</sub>, …, b<sub>n</sub>):
+     <span class="formula">d(A, B) = √( Σ (b<sub>i</sub> − a<sub>i</sub>)² )</span></p>
+   <table class="tbl">
+    <tr><th>n</th><th>fórmula</th></tr>
+    <tr><td>1</td><td class="f">√((b₁−a₁)²) = |b₁−a₁|</td></tr>
+    <tr><td>2</td><td class="f">√(Δx² + Δy²)</td></tr>
+    <tr><td>3</td><td class="f">√(Δx² + Δy² + Δz²)</td></tr>
+   </table>
+   <p class="obs">Em R⁴ ou mais não há figura, mas a fórmula continua valendo: ela <b>define</b> distância em Rⁿ.</p>
+   <p class="try">▶ Escolha a dimensão, digite as coordenadas e use "próximo passo" para ver fórmula → substituição → resultado.</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv5"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--x)"></span>Δx<span class="sw" style="background:var(--y)"></span>Δy<span class="sw" style="background:var(--z)"></span>Δz<span class="sw" style="background:var(--res)"></span>d(A,B)</div>
+   <div class="controls" id="ctl5"></div>
+   <div class="info" id="info5"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 6 — VETORES
+     ================================================================= -->
+<section class="tab" id="tab6">
+ <div class="layout">
+  <aside class="enun">
+   <h2>Etapa 6 · Vetores</h2>
+   <p class="def"><b>Vetor.</b> O segmento orientado da Etapa 1, descrito por suas <b>componentes</b>, é um vetor:
+     <span class="formula">v = AB = B − A = (x<sub>B</sub>−x<sub>A</sub>, y<sub>B</sub>−y<sub>A</sub> [, z<sub>B</sub>−z<sub>A</sub>])</span></p>
+   <p class="def"><b>Vetor livre.</b> Segmentos orientados com mesmo comprimento, mesma direção e mesmo sentido representam o <b>mesmo vetor</b>. Transladar não altera as componentes.</p>
+   <p class="def"><b>Módulo.</b>
+     <span class="formula">|v| = √(v<sub>x</sub>² + v<sub>y</sub>² [+ v<sub>z</sub>²])</span>
+     É a distância entre origem e extremidade (a Etapa 5 em ação).</p>
+   <p class="def"><b>Versor.</b> Se v ≠ 0,
+     <span class="formula">v̂ = v / |v|</span> tem a mesma direção e sentido de v e <b>|v̂| = 1</b>.</p>
+   <p class="def"><b>Igualdade.</b> u = v ⇔ mesmo módulo, mesma direção e mesmo sentido ⇔ mesmas componentes.</p>
+   <p class="try">▶ Use "vetor livre" e "mover vetor". Depois confira o módulo e o versor no passo a passo.</p>
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv6"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--u)"></span>vetor v<span class="sw" style="background:var(--ver)"></span>versor v̂ (|v̂| = 1)<span class="sw" style="background:var(--v)"></span>vetor w / vetor em movimento<span class="sw" style="background:var(--x)"></span>vₓ<span class="sw" style="background:var(--y)"></span>v<sub>y</sub><span class="sw" style="background:var(--z)"></span>v<sub>z</sub></div>
+   <div class="controls" id="ctl6"></div>
+   <div class="info" id="info6"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 7 — OPERAÇÕES COM VETORES
+     ================================================================= -->
+<section class="tab" id="tab7">
+ <div style="max-width:1800px;margin:0 auto;padding:12px 16px 0"><div id="sub7"></div></div>
+ <div class="layout" style="padding-top:4px">
+  <aside class="enun" id="enun7">
+
+   <div class="sec" data-sec="a">
+    <h2>a) Soma u + v</h2>
+    <p class="def"><b>Definição.</b> <span class="f">u + v = (u<sub>x</sub>+v<sub>x</sub>, u<sub>y</sub>+v<sub>y</sub>)</span>.</p>
+    <p><b>Regra do paralelogramo:</b> u e v partem da mesma origem; completa-se o paralelogramo e u + v é a <b>diagonal</b> que parte da origem.<br><b>Regra do polígono:</b> coloca-se a origem de v na extremidade de u; u + v liga a origem de u à extremidade de v.</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+   <div class="sec" data-sec="b" style="display:none">
+    <h2>b) Subtração u − v</h2>
+    <p class="def"><b>Definição.</b> <span class="f">u − v = u + (−v)</span> = (u<sub>x</sub>−v<sub>x</sub>, u<sub>y</sub>−v<sub>y</sub>). O vetor −v tem mesmo módulo e direção de v, sentido oposto.</p>
+    <p><b>Geometria:</b> no paralelogramo de u e v, u + v é uma diagonal e <b>u − v é a outra</b> (liga a extremidade de v à extremidade de u).</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+   <div class="sec" data-sec="c" style="display:none">
+    <h2>c) Multiplicação por escalar α·v</h2>
+    <p class="def"><b>Definição.</b> <span class="f">α·v = (α v<sub>x</sub>, α v<sub>y</sub>)</span> e <span class="f">|α·v| = |α|·|v|</span>.</p>
+    <p>α &gt; 1: <b>estica</b>. 0 &lt; α &lt; 1: <b>encolhe</b>. α &lt; 0: <b>inverte o sentido</b>. α = 0: vetor nulo. O vetor α·v é sempre <b>paralelo</b> a v.</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+   <div class="sec" data-sec="d" style="display:none">
+    <h2>d) Produto escalar u · v</h2>
+    <p class="def"><b>Algébrica:</b> <span class="f">u·v = u<sub>x</sub>v<sub>x</sub> + u<sub>y</sub>v<sub>y</sub> [+ u<sub>z</sub>v<sub>z</sub>]</span>.<br><b>Geométrica:</b> <span class="f">u·v = |u| |v| cos θ</span>, com θ ∈ [0°, 180°] o ângulo entre u e v.</p>
+    <p>O resultado é um <b>número</b>. u·v &gt; 0: ângulo agudo; u·v = 0: <b>perpendiculares</b> (∟); u·v &lt; 0: ângulo obtuso. Geometricamente, u·v = |u| · (projeção de v sobre u).</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+   <div class="sec" data-sec="e" style="display:none">
+    <h2>e) Produto vetorial u × v (R³)</h2>
+    <p class="def"><b>Definição.</b> <span class="f">u × v = (u<sub>y</sub>v<sub>z</sub>−u<sub>z</sub>v<sub>y</sub>, u<sub>z</sub>v<sub>x</sub>−u<sub>x</sub>v<sub>z</sub>, u<sub>x</sub>v<sub>y</sub>−u<sub>y</sub>v<sub>x</sub>)</span>, o determinante simbólico com i, j, k.</p>
+    <p>É <b>perpendicular ao plano</b> de u e v. O sentido segue a <b>regra da mão direita</b>: dedos de u para v, o polegar aponta u × v. Módulo: <span class="f">|u × v| = |u||v| sen θ</span> = <b>área do paralelogramo</b> de lados u e v.</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+   <div class="sec" data-sec="f" style="display:none">
+    <h2>f) Produto misto u · (v × w)</h2>
+    <p class="def"><b>Definição.</b> <span class="f">u·(v × w)</span> é um número igual ao <b>determinante</b> 3×3 de u, v, w.</p>
+    <p><b>Volume:</b> o valor absoluto é o volume do paralelepípedo de arestas u, v, w. Zero ⇔ os três vetores são coplanares.</p>
+    <button class="btn sec exbtn">▶ Ver exemplo numérico passo a passo</button><div class="stepshost"></div>
+   </div>
+
+  </aside>
+  <div class="work">
+   <canvas class="cv" id="cv7"></canvas>
+   <div class="legend"><span class="sw" style="background:var(--u)"></span>u<span class="sw" style="background:var(--v)"></span>v<span class="sw" style="background:#0e9aa7"></span>w<span class="sw" style="background:var(--res)"></span>resultado</div>
+   <div class="controls" id="ctl7"></div>
+   <div class="info" id="info7"></div>
+  </div>
+ </div>
+</section>
+
+<!-- =================================================================
+     ABA 8 — SÍNTESE
+     ================================================================= -->
+<section class="tab" id="tab8">
+ <div class="synwrap">
+  <div class="btnbar noprint" style="justify-content:space-between;align-items:center">
+    <h2 style="margin:0">Etapa 8 · Síntese: o que construímos</h2>
+    <button class="btn" onclick="window.print()">🖨 Imprimir / exportar PDF</button>
+  </div>
+  <p class="noprint" style="margin:4px 0 10px;color:var(--muted)">Clique em qualquer bloco do mapa para voltar à etapa correspondente.</p>
+
+  <svg viewBox="0 0 1000 480" role="img" aria-label="Mapa mental: reta, plano, espaço, Rⁿ, vetores, operações">
+   <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f2742"/></marker>
+   </defs>
+   <!-- setas -->
+   <g stroke="#0f2742" stroke-width="4" fill="none" marker-end="url(#ah)">
+    <line x1="305" y1="115" x2="360" y2="115"/><line x1="640" y1="115" x2="695" y2="115"/>
+    <line x1="835" y1="205" x2="835" y2="265"/>
+    <line x1="695" y1="360" x2="640" y2="360"/><line x1="360" y1="360" x2="305" y2="360"/>
+   </g>
+   <g font-size="15" fill="#4a5a74" text-anchor="middle">
+    <text x="332" y="100">+ 1 eixo</text><text x="668" y="100">+ 1 eixo</text>
+    <text x="905" y="240">generaliza</text><text x="668" y="345">v = B − A</text><text x="332" y="345">operar</text>
+   </g>
+
+   <!-- 1 Reta -->
+   <g class="node" onclick="goTab(0)">
+    <rect class="bg" x="30" y="30" width="270" height="175" rx="14"/>
+    <text x="165" y="58" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">1–2 · Reta</text>
+    <line x1="60" y1="115" x2="265" y2="115" stroke="#0f2742" stroke-width="3" marker-end="url(#ah)"/>
+    <g stroke="#0f2742" stroke-width="2"><line x1="90" y1="108" x2="90" y2="122"/><line x1="130" y1="108" x2="130" y2="122"/><line x1="170" y1="108" x2="170" y2="122"/><line x1="210" y1="108" x2="210" y2="122"/></g>
+    <circle cx="170" cy="115" r="7" fill="#f4b400" stroke="#1b2433" stroke-width="2"/>
+    <text x="130" y="142" text-anchor="middle" font-size="15" fill="#0f2742">O</text><text x="170" y="142" text-anchor="middle" font-size="15" fill="#0f2742">x</text>
+    <text x="165" y="175" text-anchor="middle" font-size="16" fill="#0f2742" font-family="Cambria Math,serif">|OP| = |x|·u  ·  d = |x_B − x_A|</text>
+    <text x="165" y="196" text-anchor="middle" font-size="13" fill="#4a5a74">Abas 1 e 2</text>
+   </g>
+
+   <!-- 2 Plano -->
+   <g class="node" onclick="goTab(2)">
+    <rect class="bg" x="365" y="30" width="270" height="175" rx="14"/>
+    <text x="500" y="58" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">3 · Plano R²</text>
+    <line x1="395" y1="130" x2="600" y2="130" stroke="#d62828" stroke-width="3" marker-end="url(#ah)"/>
+    <line x1="470" y1="160" x2="470" y2="72" stroke="#2a9d3f" stroke-width="3" marker-end="url(#ah)"/>
+    <line x1="540" y1="130" x2="540" y2="90" stroke="#0f2742" stroke-dasharray="5 4" stroke-width="2"/><line x1="470" y1="90" x2="540" y2="90" stroke="#0f2742" stroke-dasharray="5 4" stroke-width="2"/>
+    <circle cx="540" cy="90" r="7" fill="#f4b400" stroke="#1b2433" stroke-width="2"/>
+    <text x="500" y="178" text-anchor="middle" font-size="16" fill="#0f2742" font-family="Cambria Math,serif">P = (x, y)  ·  d = √(Δx²+Δy²)</text>
+    <text x="500" y="196" text-anchor="middle" font-size="13" fill="#4a5a74">Aba 3</text>
+   </g>
+
+   <!-- 3 Espaço -->
+   <g class="node" onclick="goTab(3)">
+    <rect class="bg" x="700" y="30" width="270" height="175" rx="14"/>
+    <text x="835" y="58" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">4 · Espaço R³</text>
+    <line x1="835" y1="130" x2="930" y2="130" stroke="#2a9d3f" stroke-width="3" marker-end="url(#ah)"/>
+    <line x1="835" y1="130" x2="835" y2="72" stroke="#1d4ed8" stroke-width="3" marker-end="url(#ah)"/>
+    <line x1="835" y1="130" x2="775" y2="160" stroke="#d62828" stroke-width="3" marker-end="url(#ah)"/>
+    <circle cx="880" cy="95" r="7" fill="#f4b400" stroke="#1b2433" stroke-width="2"/>
+    <line x1="880" y1="95" x2="880" y2="136" stroke="#0f2742" stroke-dasharray="5 4" stroke-width="2"/>
+    <text x="835" y="178" text-anchor="middle" font-size="16" fill="#0f2742" font-family="Cambria Math,serif">P = (x, y, z)  ·  8 octantes</text>
+    <text x="835" y="196" text-anchor="middle" font-size="13" fill="#4a5a74">Aba 4</text>
+   </g>
+
+   <!-- 4 Rn -->
+   <g class="node" onclick="goTab(4)">
+    <rect class="bg" x="700" y="265" width="270" height="175" rx="14"/>
+    <text x="835" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">5 · Rⁿ</text>
+    <text x="835" y="348" text-anchor="middle" font-size="24" fill="#0f2742" font-family="Cambria Math,serif">d(A,B) = √Σ(bᵢ − aᵢ)²</text>
+    <text x="835" y="385" text-anchor="middle" font-size="16" fill="#0f2742">1D · 2D · 3D · … · nD</text>
+    <text x="835" y="430" text-anchor="middle" font-size="13" fill="#4a5a74">Aba 5</text>
+   </g>
+
+   <!-- 5 Vetores -->
+   <g class="node" onclick="goTab(5)">
+    <rect class="bg" x="365" y="265" width="270" height="175" rx="14"/>
+    <text x="500" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">6 · Vetores</text>
+    <line x1="410" y1="375" x2="520" y2="320" stroke="#1f6feb" stroke-width="5" marker-end="url(#ah)"/>
+    <line x1="480" y1="395" x2="590" y2="340" stroke="#1f6feb" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+    <text x="500" y="418" text-anchor="middle" font-size="16" fill="#0f2742" font-family="Cambria Math,serif">v = B − A · |v| · v̂ = v/|v|</text>
+    <text x="500" y="436" text-anchor="middle" font-size="13" fill="#4a5a74">Aba 6</text>
+   </g>
+
+   <!-- 6 Operações -->
+   <g class="node" onclick="goTab(6)">
+    <rect class="bg" x="30" y="265" width="270" height="175" rx="14"/>
+    <text x="165" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#0f2742">7 · Operações</text>
+    <polygon points="75,375 150,375 195,330 120,330" fill="rgba(123,44,191,.12)" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="75" y1="375" x2="150" y2="375" stroke="#1f6feb" stroke-width="4" marker-end="url(#ah)"/>
+    <line x1="75" y1="375" x2="120" y2="330" stroke="#f77f00" stroke-width="4" marker-end="url(#ah)"/>
+    <line x1="75" y1="375" x2="195" y2="330" stroke="#7b2cbf" stroke-width="4" marker-end="url(#ah)"/>
+    <text x="165" y="412" text-anchor="middle" font-size="15" fill="#0f2742" font-family="Cambria Math,serif">u+v · u−v · αv · u·v · u×v · u·(v×w)</text>
+    <text x="165" y="432" text-anchor="middle" font-size="13" fill="#4a5a74">Aba 7</text>
+   </g>
+  </svg>
+
+  <div class="cards">
+   <div class="card"><h3>1 · Reta orientada</h3><span class="formula">|AB| = |BA|,  AB ≠ BA</span>Origem e extremidade definem o sentido.</div>
+   <div class="card"><h3>2 · Reta numérica</h3><span class="formula">|OP| = |x|·u &nbsp;·&nbsp; d(A,B) = |x<sub>B</sub> − x<sub>A</sub>|</span>Cada ponto ↔ um número real.</div>
+   <div class="card"><h3>3 · Plano cartesiano</h3><span class="formula">P = (x, y) &nbsp;·&nbsp; d = √(Δx² + Δy²)</span>4 quadrantes; distância por Pitágoras.</div>
+   <div class="card"><h3>4 · Espaço cartesiano</h3><span class="formula">P = (x, y, z) &nbsp;·&nbsp; d = √(Δx² + Δy² + Δz²)</span>8 octantes; Pitágoras duas vezes.</div>
+   <div class="card"><h3>5 · Distância em Rⁿ</h3><span class="formula">d(A,B) = √( Σ (b<sub>i</sub> − a<sub>i</sub>)² )</span>Uma fórmula só, em qualquer dimensão.</div>
+   <div class="card"><h3>6 · Vetores</h3><span class="formula">v = B − A &nbsp;·&nbsp; |v| = √(Σ v<sub>i</sub>²) &nbsp;·&nbsp; v̂ = v/|v|</span>Vetor livre: mesmas componentes em qualquer posição.</div>
+   <div class="card"><h3>7 · Soma, subtração, escalar</h3><span class="formula">u ± v = (u<sub>i</sub> ± v<sub>i</sub>) &nbsp;·&nbsp; αv = (αv<sub>i</sub>)</span>Paralelogramo, polígono; |αv| = |α||v|.</div>
+   <div class="card"><h3>7 · Produto escalar</h3><span class="formula">u·v = Σ u<sub>i</sub>v<sub>i</sub> = |u||v| cos θ</span>u·v = 0 ⇔ u ⊥ v.</div>
+   <div class="card"><h3>7 · Produto vetorial e misto</h3><span class="formula">|u × v| = |u||v| sen θ &nbsp;·&nbsp; |u·(v × w)| = volume</span>u × v ⊥ u, v (regra da mão direita); área e volume.</div>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<script>
+'use strict';
+/* =====================================================================
+   0. UTILITÁRIOS GERAIS
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+/** cria elemento: el('div','classe','<b>html</b>') */
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const snap  = v => Math.round(v * 2) / 2;                 // arredonda para múltiplos de 0,5
+const lerp  = (a, b, t) => a + (b - a) * t;
+const seg   = (t, lo, hi) => clamp((t - lo) / (hi - lo), 0, 1); // progresso de uma fase da animação
+/** formata número em pt-BR (vírgula decimal, sinal de menos "−") */
+const fmt = (n, d = 2) => { let r = Number(n.toFixed(d)); if (r === 0) r = 0; return String(r).replace('.', ',').replace('-', '−'); };
+const par = n => n < 0 ? '(' + fmt(n) + ')' : fmt(n);     // negativo entre parênteses
+const vstr = (a, n = a.length) => '(' + a.slice(0, n).map(x => fmt(x)).join('; ') + ')';
+const setHTML = (e, html) => { if (e._h !== html) { e._h = html; e.innerHTML = html; } };
+const T = { dash: 0, now: 0, dt: 16 };                   // relógio global (animações)
+
+/* Cores consistentes entre abas: x vermelho, y verde, z azul; u azul, v laranja */
+const C = { x:'#d62828', y:'#2a9d3f', z:'#1d4ed8', pt:'#f4b400', u:'#1f6feb', v:'#f77f00',
+            res:'#7b2cbf', ver:'#c026d3', w:'#0e9aa7', ink:'#0f1b2d', mut:'#51607a' };
+
+/* ---------- Funções matemáticas (vetores como arrays) ---------- */
+const M = {
+  add: (a, b) => a.map((x, i) => x + b[i]),
+  sub: (a, b) => a.map((x, i) => x - b[i]),
+  mul: (k, a) => a.map(x => k * x),
+  dot: (a, b) => a.reduce((s, x, i) => s + x * b[i], 0),
+  mod: a => Math.hypot(...a),
+  dist: (a, b) => Math.hypot(...a.map((x, i) => b[i] - x)),                 // distância entre pontos
+  versor: a => { const m = Math.hypot(...a); return m < 1e-12 ? a.map(() => 0) : a.map(x => x / m); },
+  angle: (a, b) => { const d = M.mod(a) * M.mod(b); return d < 1e-12 ? 0 : Math.acos(clamp(M.dot(a, b) / d, -1, 1)); },
+  cross: (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]],
+};
+
+/* ---------- Estado global (compartilhado entre abas) ---------- */
+const state = {
+  reta:  { A:[-3.5,-1.5], B:[3,2], dir:1, frozen:false, L:6 },
+  num:   { x:3.5, xA:-4, xB:5.5, u:1 },
+  plano: { P:[3,2], A:[-2,-1], B:[3,3], mode:'P' },
+  esp:   { P:[3,2,2.5], A:[-2,1,-1], B:[3,-2,3], cmp:[2,3,6], mode:'P' },
+  gen:   { n:2, A:[-2,4,1,0], B:[3,1,5,2] },
+  vet:   { dim:2, A:[-3,-2,-1], B:[2,1,2], w:[5,3,0], free:false, moving:false, ver:false, cw:false },
+  u:[3,1,2], v:[1,3,-1], w:[0,1,3], alpha:1.5          // vetores usados na Aba 7 (e importáveis da Aba 6)
+};
+const DEF = structuredClone(state);                     // cópia para "resetar"
+const set3 = (arr, vals) => vals.forEach((x, i) => arr[i] = x);
+
+/* =====================================================================
+   1. DESENHO: canvas, primitivas, vistas 2D e câmera 3D
+   ===================================================================== */
+/** ajusta resolução do canvas (nitidez em telas HiDPI) e devolve contexto + tamanho em px CSS */
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/** Primitivas gráficas (todas recebem pontos em coordenadas de TELA [x,y]) */
+const G = {
+  clear(c, w, h, bg = '#fff') { c.fillStyle = bg; c.fillRect(0, 0, w, h); },
+  line(c, a, b, col, lw = 2, dash = null, off = 0) {
+    c.save(); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.setLineDash(dash || []); c.lineDashOffset = off;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore();
+  },
+  arrow(c, a, b, col, lw = 3, head = 13, dash = null, off = 0) {
+    const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy); if (L < 2) return;
+    const ux = dx/L, uy = dy/L, hd = Math.min(head + lw*1.2, L*0.7);
+    c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+    c.setLineDash(dash || []); c.lineDashOffset = off;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0]-ux*hd*0.7, b[1]-uy*hd*0.7); c.stroke();
+    c.setLineDash([]);
+    c.beginPath(); c.moveTo(b[0], b[1]);
+    c.lineTo(b[0]-ux*hd+uy*hd*0.42, b[1]-uy*hd-ux*hd*0.42);
+    c.lineTo(b[0]-ux*hd-uy*hd*0.42, b[1]-uy*hd+ux*hd*0.42);
+    c.closePath(); c.fill(); c.restore();
+  },
+  dot(c, p, col, r = 7) {
+    c.save(); c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fillStyle = col; c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = '#1b2433'; c.stroke(); c.restore();
+  },
+  circle(c, p, r, fill, stroke, lw = 2, dash = null) {
+    c.save(); c.beginPath(); c.arc(p[0], p[1], r, 0, 7);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.setLineDash(dash || []); c.stroke(); }
+    c.restore();
+  },
+  poly(c, pts, fill, stroke, lw = 1.5, dash = null) {
+    c.save(); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.setLineDash(dash || []); c.stroke(); }
+    c.restore();
+  },
+  /** texto com halo branco (legibilidade) ou com "pílula" de fundo */
+  text(c, t, p, o = {}) {
+    const { col = C.ink, size = 17, align = 'center', bold = false, italic = false, pill = null, math = false } = o;
+    c.save();
+    c.font = `${italic ? 'italic ' : ''}${bold ? '700' : '600'} ${size}px ${math ? '"Cambria Math","STIX Two Math",Georgia,serif' : 'system-ui,"Segoe UI",Arial,sans-serif'}`;
+    c.textAlign = align; c.textBaseline = 'middle';
+    if (pill) {
+      const wd = c.measureText(t).width + 16, x0 = align === 'center' ? p[0]-wd/2 : align === 'left' ? p[0]-8 : p[0]-wd+8;
+      c.fillStyle = pill; c.beginPath();
+      if (c.roundRect) c.roundRect(x0, p[1]-size*0.85, wd, size*1.7, 9); else c.rect(x0, p[1]-size*0.85, wd, size*1.7);
+      c.fill(); c.fillStyle = '#fff';
+    } else {
+      c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(255,255,255,.9)'; c.strokeText(t, p[0], p[1]); c.fillStyle = col;
+    }
+    c.fillText(t, p[0], p[1]); c.restore();
+  }
+};
+
+/** Vista 2D: converte coordenadas do mundo (x,y) em pixels. `range` = unidades visíveis em cada direção. */
+class View2D {
+  constructor(ctx, w, h, range, bottom = 0) {
+    this.ctx = ctx; this.w = w; this.h = h; this.range = range; this.ah = h - bottom;
+    this.s = Math.min(w, this.ah) / (2 * range + 0.6); this.ox = w / 2; this.oy = this.ah / 2;
+  }
+  P(p) { return [this.ox + p[0] * this.s, this.oy - p[1] * this.s]; }
+  inv(px, py) { return [(px - this.ox) / this.s, (this.oy - py) / this.s]; }
+}
+const fitView = (cv, range, bottom = 0) => { const f = fitCanvas(cv); return new View2D(f.ctx, f.w, f.h, range, bottom); };
+
+/** Eixos 2D: grade, eixos com setas, marcações de unidade, rótulos x, y e origem O */
+function axes2D(v, o = {}) {
+  const c = v.ctx, s = v.s, ts = Math.max(1, Math.ceil(32 / s));
+  const xe = Math.floor(v.w / (2 * s)), ye = Math.floor(v.ah / (2 * s));
+  c.save(); c.lineWidth = 1; c.strokeStyle = '#e5ebf4'; c.beginPath();
+  for (let i = -Math.floor(xe/ts)*ts; i <= xe; i += ts) { const x = v.ox + i*s; c.moveTo(x, 0); c.lineTo(x, v.ah); }
+  for (let j = -Math.floor(ye/ts)*ts; j <= ye; j += ts) { const y = v.oy - j*s; c.moveTo(0, y); c.lineTo(v.w, y); }
+  c.stroke(); c.restore();
+  if (o.noAxes) return;
+  G.arrow(c, [0, v.oy], [v.w - 8, v.oy], C.x, 2.5, 13);
+  G.arrow(c, [v.ox, v.ah], [v.ox, 8], C.y, 2.5, 13);
+  for (let i = -Math.floor(xe/ts)*ts; i <= xe; i += ts) {
+    if (!i) continue; const x = v.ox + i*s; if (x < 14 || x > v.w - 26) continue;
+    G.line(c, [x, v.oy-5], [x, v.oy+5], C.x, 2); G.text(c, fmt(i, 0), [x, v.oy+18], { size: 13, col: C.mut });
+  }
+  for (let j = -Math.floor(ye/ts)*ts; j <= ye; j += ts) {
+    if (!j) continue; const y = v.oy - j*s; if (y < 20 || y > v.ah - 6) continue;
+    G.line(c, [v.ox-5, y], [v.ox+5, y], C.y, 2); G.text(c, fmt(j, 0), [v.ox-11, y], { size: 13, col: C.mut, align: 'right' });
+  }
+  G.text(c, 'x', [v.w - 18, v.oy - 16], { size: 20, col: C.x, bold: true, italic: true, math: true });
+  G.text(c, 'y', [v.ox + 16, 16], { size: 20, col: C.y, bold: true, italic: true, math: true });
+  G.text(c, 'O', [v.ox - 12, v.oy + 16], { size: 17, bold: true, math: true });
+}
+
+/** Câmera 3D: rotação (yaw em torno de z, pitch de inclinação) + perspectiva leve. z aponta para cima. */
+class Cam3D {
+  constructor() { this.yaw = -1.9; this.pitch = 0.5; this.zoom = 1; this.auto = false; this.enabled = true; this.D = 34; this.cx = 0; this.cy = 0; this.s = 30; }
+  setView(w, h, range, bottom = 0) { this.cx = w / 2; this.cy = (h - bottom) / 2; this.s = Math.min(w, h - bottom) / (2 * range) * this.zoom; }
+  reset() { this.yaw = -1.9; this.pitch = 0.5; this.zoom = 1; }
+  /** projeta (x,y,z) → [tela x, tela y, profundidade] */
+  project(p) {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const x1 = p[0]*cy - p[1]*sy, y1 = p[0]*sy + p[1]*cy, z1 = p[2];
+    const y2 = y1*cp - z1*sp, z2 = y1*sp + z1*cp, f = this.D / (this.D + y2);
+    return [this.cx + x1*this.s*f, this.cy - z2*this.s*f, y2];
+  }
+}
+/** Arrastar no canvas gira a câmera; roda do mouse dá zoom */
+function rotator(cv, cam) {
+  let d = null;
+  cv.addEventListener('pointerdown', e => { if (!cam.enabled) return; d = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (!d) return; cam.yaw += (e.clientX - d[0]) * 0.008; cam.pitch = clamp(cam.pitch + (e.clientY - d[1]) * 0.006, -1.45, 1.45); d = [e.clientX, e.clientY]; });
+  const end = () => { if (d) { d = null; cv.style.cursor = 'grab'; } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', e => { if (!cam.enabled) return; e.preventDefault(); cam.zoom = clamp(cam.zoom * (e.deltaY < 0 ? 1.08 : 0.926), 0.5, 2.5); }, { passive: false });
+}
+/** Primitivas 3D (recebem coordenadas do mundo) */
+const P3 = (cam, p) => cam.project(p).slice(0, 2);
+const seg3  = (c, cam, a, b, col, lw = 2, dash = null, off = 0) => G.line(c, P3(cam, a), P3(cam, b), col, lw, dash, off);
+const arrow3 = (c, cam, a, b, col, lw = 3) => G.arrow(c, P3(cam, a), P3(cam, b), col, lw);
+const dot3  = (c, cam, p, col, r = 7) => G.dot(c, P3(cam, p), col, r);
+const text3 = (c, cam, p, t, o) => G.text(c, t, P3(cam, p), o);
+const poly3 = (c, cam, pts, fill, stroke, lw) => G.poly(c, pts.map(p => P3(cam, p)), fill, stroke, lw);
+/** caixa [lo,hi] com 6 faces translúcidas */
+function box3(c, cam, lo, hi, fill, stroke) {
+  const q = (i, j, k) => [i ? hi[0] : lo[0], j ? hi[1] : lo[1], k ? hi[2] : lo[2]];
+  [[q(0,0,0),q(1,0,0),q(1,1,0),q(0,1,0)], [q(0,0,1),q(1,0,1),q(1,1,1),q(0,1,1)],
+   [q(0,0,0),q(1,0,0),q(1,0,1),q(0,0,1)], [q(0,1,0),q(1,1,0),q(1,1,1),q(0,1,1)],
+   [q(0,0,0),q(0,1,0),q(0,1,1),q(0,0,1)], [q(1,0,0),q(1,1,0),q(1,1,1),q(1,0,1)]]
+    .forEach(f => poly3(c, cam, f, fill, stroke || null, 1));
+}
+/** Eixos 3D: grade no plano xy, eixos x (verm.), y (verde), z (azul) com setas, marcas e rótulos */
+function axes3D(c, cam, L, o = {}) {
+  const ts = Math.max(1, Math.ceil(L / 7)), K = Math.floor(L / ts);
+  if (o.grid !== false) for (let k = -K; k <= K; k++) { const i = k*ts; seg3(c, cam, [i,-L,0], [i,L,0], '#e3e9f3', 1); seg3(c, cam, [-L,i,0], [L,i,0], '#e3e9f3', 1); }
+  const cols = [C.x, C.y, C.z], names = ['x', 'y', 'z'];
+  for (let a = 0; a < 3; a++) {
+    const e = [0,0,0], n = [0,0,0], t = [0,0,0]; e[a] = L; n[a] = -L; t[a] = L + 0.95;
+    seg3(c, cam, n, [0,0,0], cols[a] + '77', 2, [5, 5]); seg3(c, cam, [0,0,0], e, cols[a], 3);
+    arrow3(c, cam, e, t, cols[a], 3);
+    const lp = [0,0,0]; lp[a] = L + 1.7; text3(c, cam, lp, names[a], { size: 22, col: cols[a], bold: true, italic: true, math: true });
+    for (let k = -K; k <= K; k++) {
+      if (!k) continue; const i = k*ts, p = [0,0,0]; p[a] = i;
+      const d = [0,0,0]; d[a === 0 ? 1 : 0] = 0.16; const p0 = M.sub(p, d), p1 = M.add(p, d);
+      seg3(c, cam, p0, p1, cols[a], 2);
+      const lb = p.slice(); if (a === 2) lb[0] += 0.55; else lb[2] -= 0.5;
+      text3(c, cam, lb, fmt(i, 0), { size: 12, col: C.mut });
+    }
+  }
+  text3(c, cam, [-0.45, -0.45, -0.45], 'O', { size: 17, bold: true, math: true });
+}
+/** Botões "vista padrão" e "girar automaticamente" para abas 3D */
+function camButtons(host, cam) {
+  const bar = el('div', 'btnbar');
+  const b1 = el('button', 'btn sec', '⟲ Vista padrão'); b1.onclick = () => cam.reset();
+  const b2 = el('button', 'btn sec', '↻ Girar automaticamente'); b2.onclick = () => { cam.auto = !cam.auto; b2.classList.toggle('on', cam.auto); };
+  bar.append(b1, b2); host.appendChild(bar); return bar;
+}
+
+/* =====================================================================
+   2. INTERFACE: controles, pílulas, passo a passo, arrastar
+   ===================================================================== */
+const Ctl = {
+  /** slider + campo numérico sincronizados; o valor é sempre exibido ao lado ("x = 3.5") */
+  slider(parent, o) {
+    const row = el('div', 'row'), lab = el('label', null, o.label); if (o.color) lab.style.color = o.color;
+    const rng = el('input'); rng.type = 'range'; rng.min = o.min; rng.max = o.max; rng.step = o.step;
+    const num = el('input', 'num'); num.type = 'number'; num.min = o.min; num.max = o.max; num.step = o.step;
+    row.append(lab, rng, num); parent.appendChild(row);
+    const show = v => { num.value = String(Number(v.toFixed(3))); };
+    const api = { row, rng, num,
+      get: () => parseFloat(rng.value),
+      set(v) { v = clamp(v, o.min, o.max); rng.value = v; show(parseFloat(rng.value)); },
+      disable(b) { rng.disabled = num.disabled = b; } };
+    api.set(o.value);
+    rng.addEventListener('input', () => { show(parseFloat(rng.value)); o.onInput && o.onInput(api.get()); });
+    num.addEventListener('input', () => { const v = parseFloat(num.value); if (isNaN(v)) return; rng.value = clamp(v, o.min, o.max); o.onInput && o.onInput(api.get()); });
+    num.addEventListener('change', () => show(api.get()));
+    return api;
+  }
+};
+function Pills(host, items, cur, cb) {
+  const box = el('div', 'pills'), btns = {};
+  const api = { box, set(id) { for (const k in btns) btns[k].classList.toggle('on', k === String(id)); } };
+  items.forEach(it => { const b = el('button', 'pill', it.label); b.onclick = () => { api.set(it.id); cb(it.id); }; btns[String(it.id)] = b; box.appendChild(b); });
+  api.set(cur); host.appendChild(box); return api;
+}
+
+/** Passo a passo clicável. getList() devolve os textos (HTML) de cada passo, recalculados com os valores atuais.
+    reveal(k) devolve 0..1 = progresso da animação do elemento visual associado ao passo k (1-based). */
+const ALLSTEPS = [];
+class Steps {
+  constructor(host, getList, opt = {}) {
+    this.get = getList; this.i = 0; this.t = 1; this.opt = opt;
+    this.box = el('div', 'steps'); host.appendChild(this.box);
+    const head = el('div', 'steps-head');
+    this.title = el('span', 'steps-title');
+    this.bp = el('button', 'btn sec sm', '◀ Anterior'); this.bn = el('button', 'btn sm', 'Próximo passo ▶');
+    this.br = el('button', 'btn sec sm', '↺'); this.br.title = 'Recomeçar o passo a passo';
+    head.append(this.title, this.bp, this.bn, this.br);
+    this.list = el('ol', 'steps-list'); this.box.append(head, this.list);
+    this.bp.onclick = () => this.prev(); this.bn.onclick = () => this.next(); this.br.onclick = () => this.reset();
+    ALLSTEPS.push(this); this.refresh();
+  }
+  get n() { return this.get().length; }
+  next() { if (this.i < this.n) { this.i++; this.t = 0; this.refresh(); } }
+  prev() { if (this.i > 0) { this.i--; this.t = 1; this.refresh(); } }
+  reset() { this.i = 0; this.t = 1; this.refresh(); }
+  reveal(k) { return this.i > k ? 1 : this.i === k ? this.t : 0; }
+  refresh() {
+    const L = this.get(); this.i = Math.min(this.i, L.length);
+    this.list.innerHTML = L.slice(0, this.i).map((s, j) => `<li class="${j === this.i - 1 ? 'cur' : ''}">${s}</li>`).join('');
+    this.title.textContent = `${this.opt.title || 'Passo a passo'} — passo ${this.i} de ${L.length}`;
+    this.bp.disabled = this.i === 0; this.bn.disabled = this.i === L.length;
+    this.opt.onChange && this.opt.onChange(this);
+  }
+}
+
+/** Arrastar pontos com o mouse/toque. handles: [{id, at:()=>[px,py]}] */
+function dragger(cv, getHandles, onMove) {
+  let cur = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => {
+    const [px, py] = pos(e); let best = null, bd = 26;
+    for (const hd of getHandles()) { const s = hd.at(); const d = Math.hypot(s[0]-px, s[1]-py); if (d < bd) { bd = d; best = hd; } }
+    if (best) { cur = best; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', e => {
+    const [px, py] = pos(e);
+    if (cur) { onMove(cur.id, px, py); return; }
+    let near = false; for (const hd of getHandles()) { const s = hd.at(); if (Math.hypot(s[0]-px, s[1]-py) < 26) near = true; }
+    cv.style.cursor = near ? 'grab' : 'default';
+  });
+  const end = () => { cur = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+
+/* =====================================================================
+   ABA 1 — RETA ORIENTADA
+   ===================================================================== */
+const AbaReta = {
+  init() {
+    const st = state.reta; this.cv = $('#cv1'); const ctl = $('#ctl1'); this.info = $('#info1'); this.v = null;
+    this.sL = Ctl.slider(ctl, { label: '|AB| (comprimento)', min: 0.5, max: 9, step: 0.1, value: 6, onInput: v => this.setLen(v) });
+    this.sT = Ctl.slider(ctl, { label: 'ângulo de AB (°)', min: 0, max: 360, step: 1, value: 0, onInput: v => this.setAng(v) });
+    const bar = el('div', 'btnbar');
+    const bInv = el('button', 'btn', '⇄ Inverter sentido'); bInv.onclick = () => { st.dir *= -1; };
+    this.bFrz = el('button', 'btn sec', '🔒 Congelar comprimento');
+    this.bFrz.onclick = () => { st.frozen = !st.frozen; st.L = this.len(); this.bFrz.classList.toggle('on', st.frozen); this.sL.disable(st.frozen); };
+    const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset();
+    bar.append(bInv, this.bFrz, bR); ctl.appendChild(bar);
+    dragger(this.cv, () => this.v ? [{ id:'A', at:() => this.v.P(st.A) }, { id:'B', at:() => this.v.P(st.B) }] : [], (id, px, py) => this.move(id, px, py));
+    this.sync();
+  },
+  len() { const s = state.reta; return Math.hypot(s.B[0]-s.A[0], s.B[1]-s.A[1]); },
+  ang() { const s = state.reta; return (Math.atan2(s.B[1]-s.A[1], s.B[0]-s.A[0]) * 180 / Math.PI + 360) % 360; },
+  clampW(p) { const v = this.v; if (!v) return p; const xe = v.w/(2*v.s) - 0.5, ye = v.ah/(2*v.s) - 0.5; return [clamp(p[0], -xe, xe), clamp(p[1], -ye, ye)]; },
+  sync() { this.sL.set(this.len()); this.sT.set(this.ang()); },
+  setLen(L) { const s = state.reta, a = this.ang() * Math.PI / 180; s.B = this.clampW([s.A[0] + L*Math.cos(a), s.A[1] + L*Math.sin(a)]); this.sync(); },
+  setAng(deg) { const s = state.reta, a = deg * Math.PI / 180, L = this.len(); s.B = this.clampW([s.A[0] + L*Math.cos(a), s.A[1] + L*Math.sin(a)]); this.sync(); },
+  move(id, px, py) {
+    const st = state.reta, p = this.clampW(this.v.inv(px, py));
+    if (st.frozen) {   // comprimento congelado: B gira em torno de A; arrastar A translada o segmento todo
+      if (id === 'B') { const d = [p[0]-st.A[0], p[1]-st.A[1]], m = Math.hypot(...d) || 1; st.B = this.clampW([st.A[0] + d[0]/m*st.L, st.A[1] + d[1]/m*st.L]); }
+      else { const nb = [st.B[0] + p[0]-st.A[0], st.B[1] + p[1]-st.A[1]], cb = this.clampW(nb); if (cb[0] === nb[0] && cb[1] === nb[1]) { st.A = p; st.B = nb; } }
+    } else st[id] = p;
+    this.sync();
+  },
+  reset() { Object.assign(state.reta, structuredClone(DEF.reta)); this.bFrz.classList.remove('on'); this.sL.disable(false); this.sync(); },
+  nextStep() { state.reta.dir *= -1; },
+  render() {
+    const st = state.reta, v = this.v = fitView(this.cv, 6.5), c = v.ctx; G.clear(c, v.w, v.h); axes2D(v, { noAxes: true });
+    const A = v.P(st.A), B = v.P(st.B), dx = B[0]-A[0], dy = B[1]-A[1], L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux, o = 15;
+    G.line(c, [A[0]-ux*3000, A[1]-uy*3000], [A[0]+ux*3000, A[1]+uy*3000], '#c9d3e3', 1.5, [7, 7]);   // reta suporte
+    G.line(c, A, B, '#c4cedf', 9);                                                                       // segmento
+    const act = st.dir > 0;
+    c.save(); c.globalAlpha = act ? 1 : 0.4; G.arrow(c, [A[0]+nx*o, A[1]+ny*o], [B[0]+nx*o, B[1]+ny*o], C.u, act ? 5 : 3); c.restore();   // AB
+    c.save(); c.globalAlpha = act ? 0.4 : 1; G.arrow(c, [B[0]-nx*o, B[1]-ny*o], [A[0]-nx*o, A[1]-ny*o], C.v, act ? 3 : 5); c.restore();   // BA
+    const mid = [(A[0]+B[0])/2, (A[1]+B[1])/2];
+    G.text(c, 'AB', [mid[0]+nx*(o+22), mid[1]+ny*(o+22)], { col: C.u, bold: true, size: 20, math: true });
+    G.text(c, 'BA', [mid[0]-nx*(o+22), mid[1]-ny*(o+22)], { col: C.v, bold: true, size: 20, math: true });
+    G.dot(c, A, C.pt, 9); G.dot(c, B, C.pt, 9);
+    G.text(c, 'A', [A[0]-ux*24, A[1]-uy*24], { size: 22, bold: true, math: true, italic: true });
+    G.text(c, 'B', [B[0]+ux*24, B[1]+uy*24], { size: 22, bold: true, math: true, italic: true });
+    const org = act ? A : B, ext = act ? B : A, sg = act ? 1 : -1;
+    G.text(c, 'origem', [org[0]-ux*sg*0 - nx*44 * 1, org[1] - ny*44], { pill: '#0f2742', size: 15 });
+    G.text(c, 'extremidade', [ext[0] - nx*44, ext[1] - ny*44], { pill: '#7b2cbf', size: 15 });
+    G.text(c, `|AB| = ${fmt(this.len(), 2)} u`, [mid[0]+nx*(o+52), mid[1]+ny*(o+52)], { pill: '#1f6feb', size: 17 });
+    const o1 = act ? 'A' : 'B', e1 = act ? 'B' : 'A';
+    setHTML(this.info, `Segmento orientado <b>${o1}${e1}</b>: origem <b>${o1}</b>, extremidade <b>${e1}</b> (sentido ${o1} → ${e1}). &nbsp; Comprimento <span class="f">|AB| = |BA| = <b>${fmt(this.len())}</b> u</span>${st.frozen ? ' &nbsp;🔒 <b>comprimento congelado</b>: só a posição e o sentido mudam.' : ''}`);
+  }
+};
+
+/* =====================================================================
+   ABA 2 — RETA NUMÉRICA (1D)
+   ===================================================================== */
+const AbaNum = {
+  init() {
+    const st = state.num; this.cv = $('#cv2'); const ctl = $('#ctl2'); this.info = $('#info2'); this.g = null;
+    this.sU = Ctl.slider(ctl, { label: 'u (unidade, cm)', min: 0.4, max: 1, step: 0.1, value: st.u, onInput: v => { st.u = v; } });
+    this.sX = Ctl.slider(ctl, { label: 'x (coord. de P)', min: -10, max: 10, step: 0.1, value: st.x, color: '#b07d00', onInput: v => { st.x = v; } });
+    this.sA = Ctl.slider(ctl, { label: 'x_A', min: -10, max: 10, step: 0.5, value: st.xA, color: C.u, onInput: v => { st.xA = v; this.steps.refresh(); } });
+    this.sB = Ctl.slider(ctl, { label: 'x_B', min: -10, max: 10, step: 0.5, value: st.xB, color: C.v, onInput: v => { st.xB = v; this.steps.refresh(); } });
+    this.steps = new Steps(ctl, () => this.list(), { title: 'Distância d(A, B) em 1D' });
+    const bar = el('div', 'btnbar'); const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset(); bar.appendChild(bR); ctl.appendChild(bar);
+    dragger(this.cv, () => { const g = this.g; if (!g) return []; const X = x => g.ox + x*g.s;
+      return [{ id:'x', at:() => [X(st.x), g.oy] }, { id:'xA', at:() => [X(st.xA), g.oy] }, { id:'xB', at:() => [X(st.xB), g.oy] }]; },
+      (id, px) => { const g = this.g, raw = (px - g.ox) / g.s;
+        if (id === 'x') { st.x = clamp(Math.round(raw*10)/10, -10, 10); this.sX.set(st.x); }
+        else { st[id] = clamp(snap(raw), -10, 10); (id === 'xA' ? this.sA : this.sB).set(st[id]); this.steps.refresh(); } });
+  },
+  list() {
+    const st = state.num, d = st.xB - st.xA;
+    return [
+      `<b>Fórmula:</b> <span class="f">d(A, B) = |x<sub>B</sub> − x<sub>A</sub>|</span>`,
+      `<b>Substituição:</b> <span class="f">d(A, B) = |${par(st.xB)} − ${par(st.xA)}|</span>`,
+      `<b>Subtração:</b> <span class="f">d(A, B) = |${fmt(d)}|</span>`,
+      `<b>Resultado:</b> <span class="f">d(A, B) = ${fmt(Math.abs(d))}</span> unidades (= ${fmt(Math.abs(d)*st.u)} cm).`
+    ];
+  },
+  reset() { Object.assign(state.num, structuredClone(DEF.num)); const s = state.num; this.sU.set(s.u); this.sX.set(s.x); this.sA.set(s.xA); this.sB.set(s.xB); this.steps.reset(); },
+  nextStep() { this.steps.next(); },
+  render() {
+    const st = state.num, f = fitCanvas(this.cv), c = f.ctx, w = f.w, h = f.h; G.clear(c, w, h);
+    const base = (w - 70) / 21.5, s = base * st.u, ox = w / 2, oy = h * 0.45; this.g = { ox, oy, s };
+    const X = x => ox + x * s, ts = Math.max(1, Math.ceil(30 / s));
+    G.arrow(c, [12, oy], [w - 10, oy], C.ink, 3.5, 16);                         // a reta orientada (eixo)
+    for (let i = -10; i <= 10; i += 1) {
+      const big = i % 5 === 0; G.line(c, [X(i), oy - (big ? 11 : 7)], [X(i), oy + (big ? 11 : 7)], C.ink, 2);
+      if (i % ts === 0 && i !== 0) G.text(c, fmt(i, 0), [X(i), oy + 26], { size: 15, col: C.mut });
+    }
+    G.text(c, 'O', [X(0), oy + 26], { size: 19, bold: true, math: true, italic: true });
+    G.text(c, 'x', [w - 26, oy - 20], { size: 22, bold: true, italic: true, math: true });
+    G.text(c, '◀ sentido negativo', [90, oy - 40], { size: 14, col: C.mut }); G.text(c, 'sentido positivo ▶', [w - 110, oy - 40], { size: 14, col: C.mut });
+    // unidade de medida u (chave entre 0 e 1)
+    G.line(c, [X(0), oy - 46], [X(1), oy - 46], C.res, 3); G.line(c, [X(0), oy - 52], [X(0), oy - 40], C.res, 3); G.line(c, [X(1), oy - 52], [X(1), oy - 40], C.res, 3);
+    G.text(c, `u = ${fmt(st.u, 1)} cm`, [X(0.5), oy - 66], { size: 15, col: C.res, bold: true });
+    // ponto P e segmento OP
+    G.line(c, [X(0), oy], [X(st.x), oy], '#e0a800', 8);
+    G.dot(c, [X(st.x), oy], C.pt, 10); G.text(c, 'P', [X(st.x), oy - 28], { size: 21, bold: true, italic: true, math: true });
+    G.text(c, `x = ${fmt(st.x, 1)}`, [X(st.x), oy - 96], { pill: '#b07d00', size: 18 });
+    G.text(c, `|OP| = |x|·u = ${fmt(Math.abs(st.x), 1)} · ${fmt(st.u, 1)} = ${fmt(Math.abs(st.x) * st.u, 2)} cm`, [X(st.x), oy - 128], { pill: '#0f2742', size: 16 });
+    // pontos A e B
+    G.dot(c, [X(st.xA), oy], C.u, 9); G.text(c, `A (x = ${fmt(st.xA, 1)})`, [X(st.xA), oy + 58], { size: 17, bold: true, col: C.u });
+    G.dot(c, [X(st.xB), oy], C.v, 9); G.text(c, `B (x = ${fmt(st.xB, 1)})`, [X(st.xB), oy + 84], { size: 17, bold: true, col: C.v });
+    // chave da distância (passo 3 desenha, passo 4 rotula)
+    const k = this.steps.reveal(3), yb = oy + 118;
+    if (k > 0) {
+      const a = X(st.xA), b = X(st.xB), e = lerp(a, b, k);
+      G.line(c, [a, yb], [e, yb], C.res, 5); G.line(c, [a, yb - 8], [a, yb + 8], C.res, 4);
+      G.line(c, [a, oy + 8], [a, yb - 8], '#bfa6d8', 1.5, [4, 4]); G.line(c, [b, oy + 8], [b, yb - 8], '#bfa6d8', 1.5, [4, 4]);
+      if (k >= 1) G.line(c, [b, yb - 8], [b, yb + 8], C.res, 4);
+    }
+    if (this.steps.i >= 4) G.text(c, `d(A, B) = ${fmt(Math.abs(st.xB - st.xA), 1)}`, [(X(st.xA) + X(st.xB)) / 2, yb + 28], { pill: C.res, size: 18 });
+    const sg = st.x > 0 ? '<span class="badge pos">x &gt; 0</span> P está <b>no sentido da seta</b>' : st.x < 0 ? '<span class="badge neg">x &lt; 0</span> P está <b>no sentido oposto</b> ao da seta' : '<span class="badge zero">x = 0</span> P coincide com a origem O';
+    setHTML(this.info, `${sg} &nbsp; ⇒ &nbsp; <span class="f">|OP| = |x|·u = <b>${fmt(Math.abs(st.x), 1)}</b> · ${fmt(st.u, 1)} = <b>${fmt(Math.abs(st.x) * st.u, 2)}</b> cm</span> &nbsp;·&nbsp; <span class="f">d(A,B) = <b>${fmt(Math.abs(st.xB - st.xA), 1)}</b></span>`);
+  }
+};
+
+/* =====================================================================
+   ABA 3 — PLANO CARTESIANO (2D)
+   ===================================================================== */
+const AbaPlano = {
+  init() {
+    const st = state.plano; this.cv = $('#cv3'); const ctl = $('#ctl3'); this.info = $('#info3'); this.v = null; this.hoverQ = null;
+    this.pills = Pills(ctl, [{ id:'P', label:'1 · Par ordenado e quadrantes' }, { id:'D', label:'2 · Distância entre dois pontos' }], 'P', id => { st.mode = id; this.syncMode(); });
+    this.pP = el('div'); this.pD = el('div'); ctl.append(this.pP, this.pD);
+    this.sx = Ctl.slider(this.pP, { label: 'x (abscissa)', min: -6, max: 6, step: 0.5, value: st.P[0], color: C.x, onInput: v => { st.P[0] = v; } });
+    this.sy = Ctl.slider(this.pP, { label: 'y (ordenada)', min: -6, max: 6, step: 0.5, value: st.P[1], color: C.y, onInput: v => { st.P[1] = v; } });
+    const chips = el('div', 'chips'); const QN = ['I  (+, +)', 'II  (−, +)', 'III  (−, −)', 'IV  (+, −)'];
+    QN.forEach((t, k) => { const b = el('span', 'chip', 'Quadrante ' + t); b.onmouseenter = () => { this.hoverQ = k; }; b.onmouseleave = () => { this.hoverQ = null; }; chips.appendChild(b); });
+    this.pP.appendChild(chips);
+    const mk = (k, i, lab, col) => Ctl.slider(this.pD, { label: lab, min: -6, max: 6, step: 0.5, value: st[k][i], color: col, onInput: v => { st[k][i] = v; this.steps.refresh(); } });
+    this.sAx = mk('A', 0, 'x_A', C.ink); this.sAy = mk('A', 1, 'y_A', C.ink); this.sBx = mk('B', 0, 'x_B', C.ink); this.sBy = mk('B', 1, 'y_B', C.ink);
+    this.steps = new Steps(this.pD, () => this.list(), { title: 'Construindo a distância' });
+    const bar = el('div', 'btnbar'); const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset(); bar.appendChild(bR); ctl.appendChild(bar);
+    dragger(this.cv, () => { if (!this.v) return []; return st.mode === 'P' ? [{ id:'P', at:() => this.v.P(st.P) }] : [{ id:'A', at:() => this.v.P(st.A) }, { id:'B', at:() => this.v.P(st.B) }]; },
+      (id, px, py) => { const w = this.v.inv(px, py), p = [clamp(snap(w[0]), -6, 6), clamp(snap(w[1]), -6, 6)]; st[id] = p;
+        if (id === 'P') { this.sx.set(p[0]); this.sy.set(p[1]); } else { (id === 'A' ? this.sAx : this.sBx).set(p[0]); (id === 'A' ? this.sAy : this.sBy).set(p[1]); this.steps.refresh(); } });
+    this.cv.addEventListener('pointermove', e => {   // realça o quadrante ao passar o mouse no rótulo
+      if (st.mode !== 'P' || !this.v) return; const r = this.cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; let hq = null;
+      this.QL.forEach((q, k) => { const s = this.v.P(q); if (Math.hypot(s[0]-px, s[1]-py) < 42) hq = k; }); this.hoverQ = hq; });
+    this.QL = [[4.2, 4.5], [-4.2, 4.5], [-4.2, -4.5], [4.2, -4.5]];
+    this.syncMode();
+  },
+  syncMode() { const m = state.plano.mode; this.pP.style.display = m === 'P' ? '' : 'none'; this.pD.style.display = m === 'D' ? '' : 'none'; this.pills.set(m); this.steps.reset(); },
+  list() {
+    const st = state.plano, A = st.A, B = st.B, dx = B[0]-A[0], dy = B[1]-A[1], s2 = dx*dx + dy*dy;
+    return [
+      `Projetando A e B sobre o eixo x, o <b>cateto horizontal</b> mede <span class="f">Δx = |x<sub>B</sub> − x<sub>A</sub>| = |${par(B[0])} − ${par(A[0])}| = ${fmt(Math.abs(dx))}</span>.`,
+      `Projetando sobre o eixo y, o <b>cateto vertical</b> mede <span class="f">Δy = |y<sub>B</sub> − y<sub>A</sub>| = |${par(B[1])} − ${par(A[1])}| = ${fmt(Math.abs(dy))}</span>.`,
+      `Os catetos e o segmento AB formam um <b>triângulo retângulo</b> em C(x<sub>B</sub>, y<sub>A</sub>); AB é a <b>hipotenusa</b>. Pitágoras: <span class="f">d² = Δx² + Δy²</span>.`,
+      `Substituindo: <span class="f">d² = ${fmt(Math.abs(dx))}² + ${fmt(Math.abs(dy))}² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(s2)}</span>.`,
+      `Extraindo a raiz: <span class="f">d(A, B) = √${fmt(s2)} ≈ <b>${fmt(Math.sqrt(s2))}</b></span>.`
+    ];
+  },
+  reset() { Object.assign(state.plano, structuredClone(DEF.plano)); const s = state.plano; this.sx.set(s.P[0]); this.sy.set(s.P[1]); this.sAx.set(s.A[0]); this.sAy.set(s.A[1]); this.sBx.set(s.B[0]); this.sBy.set(s.B[1]); this.syncMode(); },
+  nextStep() { if (state.plano.mode === 'D') this.steps.next(); },
+  render() {
+    const st = state.plano, v = this.v = fitView(this.cv, 6.5), c = v.ctx; G.clear(c, v.w, v.h);
+    const Q = [[1,1], [-1,1], [-1,-1], [1,-1]];
+    const hl = (k, col) => { const q = Q[k], x0 = q[0] > 0 ? v.ox : 0, w0 = q[0] > 0 ? v.w - v.ox : v.ox, y0 = q[1] > 0 ? 0 : v.oy, h0 = q[1] > 0 ? v.oy : v.ah - v.oy; c.fillStyle = col; c.fillRect(x0, y0, w0, h0); };
+    const P = st.P, qi = P[0] > 0 && P[1] > 0 ? 0 : P[0] < 0 && P[1] > 0 ? 1 : P[0] < 0 && P[1] < 0 ? 2 : P[0] > 0 && P[1] < 0 ? 3 : -1;
+    if (st.mode === 'P') { if (qi >= 0) hl(qi, 'rgba(11,107,203,.11)'); if (this.hoverQ != null) hl(this.hoverQ, 'rgba(244,180,0,.28)'); }
+    axes2D(v);
+    if (st.mode === 'P') {
+      ['I', 'II', 'III', 'IV'].forEach((r, k) => G.text(c, r, v.P(this.QL[k]), { size: 22, bold: true, col: this.hoverQ === k ? '#b07d00' : '#7a8ba6', math: true }));
+      const p = v.P(P), px = v.P([P[0], 0]), py = v.P([0, P[1]]);
+      G.line(c, p, px, C.x, 2.5, [8, 6], -T.dash); G.line(c, p, py, C.y, 2.5, [8, 6], -T.dash);   // projeções animadas
+      G.dot(c, px, C.x, 5); G.dot(c, py, C.y, 5);
+      G.text(c, `x = ${fmt(P[0], 1)}`, [px[0], px[1] + (P[1] >= 0 ? 38 : -30)], { col: C.x, bold: true, size: 17 });
+      G.text(c, `y = ${fmt(P[1], 1)}`, [py[0] + (P[0] >= 0 ? -48 : 48), py[1]], { col: C.y, bold: true, size: 17 });
+      G.dot(c, p, C.pt, 9); G.text(c, `P(${fmt(P[0], 1)}; ${fmt(P[1], 1)})`, [p[0] + 14, p[1] - 22], { pill: '#0f2742', size: 16, align: 'left' });
+      const where = P[0] === 0 && P[1] === 0 ? 'P coincide com a origem O' : P[1] === 0 ? 'P está sobre o <b>eixo x</b> (não pertence a nenhum quadrante)' : P[0] === 0 ? 'P está sobre o <b>eixo y</b> (não pertence a nenhum quadrante)' : `P pertence ao <b>${['1º', '2º', '3º', '4º'][qi]} quadrante</b> (x ${P[0] > 0 ? '&gt;' : '&lt;'} 0 e y ${P[1] > 0 ? '&gt;' : '&lt;'} 0)`;
+      setHTML(this.info, `<span class="f">P = (${fmt(P[0], 1)}; ${fmt(P[1], 1)})</span> &nbsp;→&nbsp; abscissa <b>${fmt(P[0], 1)}</b>, ordenada <b>${fmt(P[1], 1)}</b>. &nbsp; ${where}.`);
+    } else {
+      const A = st.A, B = st.B, a = v.P(A), b = v.P(B), cc = v.P([B[0], A[1]]), dx = B[0]-A[0], dy = B[1]-A[1], d = Math.hypot(dx, dy);
+      [[A, a], [B, b]].forEach(([q, s]) => { G.line(c, s, v.P([q[0], 0]), '#b9c3d6', 1.5, [5, 5]); G.line(c, s, v.P([0, q[1]]), '#b9c3d6', 1.5, [5, 5]); });
+      const k1 = this.steps.reveal(1), k2 = this.steps.reveal(2), k3 = this.steps.reveal(3);
+      if (k1 > 0) { G.line(c, a, [lerp(a[0], cc[0], k1), lerp(a[1], cc[1], k1)], C.x, 5); if (k1 >= 1) G.text(c, `Δx = ${fmt(Math.abs(dx), 1)}`, [(a[0]+cc[0])/2, a[1] + (dy > 0 ? 24 : -24)], { col: C.x, bold: true, size: 18 }); }
+      if (k2 > 0) { G.line(c, cc, [lerp(cc[0], b[0], k2), lerp(cc[1], b[1], k2)], C.y, 5); if (k2 >= 1) G.text(c, `Δy = ${fmt(Math.abs(dy), 1)}`, [cc[0] + (dx > 0 ? 44 : -44), (cc[1]+b[1])/2], { col: C.y, bold: true, size: 18 }); }
+      if (k2 >= 1 && Math.abs(dx) > 0.01 && Math.abs(dy) > 0.01) { const sx = dx > 0 ? -1 : 1, sy = dy > 0 ? -1 : 1; G.poly(c, [[cc[0] + sx*14, cc[1]], [cc[0] + sx*14, cc[1] + sy*14], [cc[0], cc[1] + sy*14]], null, '#0f2742', 2); }
+      if (k3 > 0) { G.arrow(c, a, [lerp(a[0], b[0], k3), lerp(a[1], b[1], k3)], C.res, 5, 14); if (k3 >= 1) G.text(c, `d = ${fmt(d)}`, [(a[0]+b[0])/2 - (dy*dx >= 0 ? 38 : -38), (a[1]+b[1])/2 - 24], { pill: C.res, size: 17 }); }
+      if (this.steps.i === 0) G.line(c, a, b, '#c9d3e3', 2, [6, 6]);
+      G.dot(c, a, C.pt, 9); G.dot(c, b, C.pt, 9);
+      G.text(c, `A(${fmt(A[0], 1)}; ${fmt(A[1], 1)})`, [a[0], a[1] + (dy > 0 ? 28 : -28)], { pill: '#0f2742', size: 15 });
+      G.text(c, `B(${fmt(B[0], 1)}; ${fmt(B[1], 1)})`, [b[0], b[1] + (dy > 0 ? -28 : 28)], { pill: '#0f2742', size: 15 });
+      setHTML(this.info, `Distância <span class="f">d(A, B) = √(Δx² + Δy²) = √(${fmt(dx*dx)} + ${fmt(dy*dy)}) = <b>${fmt(d)}</b></span>`);
+    }
+  }
+};
+
+/* =====================================================================
+   ABA 4 — ESPAÇO CARTESIANO R³
+   ===================================================================== */
+const OCT = [[1,1,1], [-1,1,1], [-1,-1,1], [1,-1,1], [1,1,-1], [-1,1,-1], [-1,-1,-1], [1,-1,-1]];
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const sgnS = s => (s[0] > 0 ? '+' : '−') + ', ' + (s[1] > 0 ? '+' : '−') + ', ' + (s[2] > 0 ? '+' : '−');
+const AbaEspaco = {
+  init() {
+    const st = state.esp; this.cv = $('#cv4'); const ctl = $('#ctl4'); this.info = $('#info4'); this.cam = new Cam3D(); this.hoverOct = null;
+    rotator(this.cv, this.cam);
+    this.pills = Pills(ctl, [{ id:'P', label:'1 · Terno ordenado e octantes' }, { id:'D', label:'2 · Distância em 3D' }, { id:'C', label:'3 · Comparar 1D / 2D / 3D' }], 'P', id => { st.mode = id; this.syncMode(); });
+    this.pP = el('div'); this.pD = el('div'); this.pC = el('div'); ctl.append(this.pP, this.pD, this.pC);
+    const mk = (host, arr, i, lab, col, after) => Ctl.slider(host, { label: lab, min: -6, max: 6, step: 0.5, value: arr[i], color: col, onInput: v => { arr[i] = v; after && after(); } });
+    this.sP = [mk(this.pP, st.P, 0, 'x', C.x), mk(this.pP, st.P, 1, 'y', C.y), mk(this.pP, st.P, 2, 'z', C.z)];
+    const chips = el('div', 'chips');
+    OCT.forEach((s, k) => { const b = el('span', 'chip', `${ROM[k]} octante (${sgnS(s)})`); b.onmouseenter = () => { this.hoverOct = k; }; b.onmouseleave = () => { this.hoverOct = null; }; chips.appendChild(b); });
+    this.pP.appendChild(chips);
+    const r = () => this.steps.refresh();
+    this.sD = [mk(this.pD, st.A, 0, 'x_A', C.x, r), mk(this.pD, st.A, 1, 'y_A', C.y, r), mk(this.pD, st.A, 2, 'z_A', C.z, r), mk(this.pD, st.B, 0, 'x_B', C.x, r), mk(this.pD, st.B, 1, 'y_B', C.y, r), mk(this.pD, st.B, 2, 'z_B', C.z, r)];
+    this.steps = new Steps(this.pD, () => this.list(), { title: 'Pitágoras duas vezes' });
+    this.sC = [mk(this.pC, st.cmp, 0, 'a = Δx', C.x), mk(this.pC, st.cmp, 1, 'b = Δy', C.y), mk(this.pC, st.cmp, 2, 'c = Δz', C.z)];
+    this.pC.appendChild(el('p', null, 'B = (a, b, c) e A = O (origem). Compare como a mesma ideia (Pitágoras) se estende a cada dimensão.'));
+    camButtons(ctl, this.cam);
+    const bar = el('div', 'btnbar'); const bR = el('button', 'btn sec', '↺ Resetar valores'); bR.onclick = () => this.reset(); bar.appendChild(bR); ctl.appendChild(bar);
+    this.syncMode();
+  },
+  syncMode() { const m = state.esp.mode; this.pP.style.display = m === 'P' ? '' : 'none'; this.pD.style.display = m === 'D' ? '' : 'none'; this.pC.style.display = m === 'C' ? '' : 'none'; this.pills.set(m); this.steps.reset(); },
+  list() {
+    const st = state.esp, A = st.A, B = st.B, dx = B[0]-A[0], dy = B[1]-A[1], dz = B[2]-A[2], dxy2 = dx*dx + dy*dy, d2 = dxy2 + dz*dz;
+    return [
+      `<b>No plano xy</b> (projeções de A e B): <span class="f">d<sub>xy</sub> = √(Δx² + Δy²) = √(${par(dx)}² + ${par(dy)}²) = √${fmt(dxy2)} ≈ ${fmt(Math.sqrt(dxy2))}</span>.`,
+      `<b>Altura:</b> <span class="f">Δz = |z<sub>B</sub> − z<sub>A</sub>| = |${par(B[2])} − ${par(A[2])}| = ${fmt(Math.abs(dz))}</span>.`,
+      `Em C(x<sub>B</sub>, y<sub>B</sub>, z<sub>A</sub>) forma-se um triângulo retângulo de catetos d<sub>xy</sub> e Δz; AB é a hipotenusa: <span class="f">d² = d<sub>xy</sub>² + Δz²</span>.`,
+      `Substituindo: <span class="f">d² = ${fmt(dxy2)} + ${fmt(dz*dz)} = ${fmt(d2)}</span>.`,
+      `<span class="f">d(A, B) = √${fmt(d2)} ≈ <b>${fmt(Math.sqrt(d2))}</b></span> &nbsp;(= √(Δx² + Δy² + Δz²)).`
+    ];
+  },
+  reset() { Object.assign(state.esp, structuredClone(DEF.esp)); const s = state.esp; this.sP.forEach((x, i) => x.set(s.P[i])); this.sD.forEach((x, i) => x.set(i < 3 ? s.A[i] : s.B[i-3])); this.sC.forEach((x, i) => x.set(s.cmp[i])); this.syncMode(); },
+  nextStep() { if (state.esp.mode === 'D') this.steps.next(); },
+  render() {
+    const st = state.esp, f = fitCanvas(this.cv), c = f.ctx, w = f.w, h = f.h, cam = this.cam; G.clear(c, w, h);
+    cam.enabled = true; if (cam.auto) cam.yaw += T.dt * 0.0004;
+    if (st.mode === 'C') return this.renderCmp(c, w, h);
+    cam.setView(w, h, 8.2); const L = 6.5;
+    if (st.mode === 'P') this.renderP(c, L); else this.renderD(c, L);
+    G.text(c, '↻ arraste para girar · roda = zoom', [w - 150, h - 16], { size: 14, col: C.mut });
+  },
+  renderP(c, L) {
+    const st = state.esp, cam = this.cam, P = st.P, sg = P.map(x => x < 0 ? -1 : 1);
+    const oi = OCT.findIndex(s => s[0] === sg[0] && s[1] === sg[1] && s[2] === sg[2]);
+    const oct = (s, fill) => box3(c, cam, s.map(k => k > 0 ? 0 : -L), s.map(k => k > 0 ? L : 0), fill, 'rgba(11,107,203,.25)');
+    oct(OCT[oi], 'rgba(11,107,203,.09)'); if (this.hoverOct != null) oct(OCT[this.hoverOct], 'rgba(244,180,0,.22)');
+    axes3D(c, cam, L);
+    const cols = [C.x, C.y, C.z];                                              // paralelepípedo de projeções (tracejado animado)
+    for (let a = 0; a < 3; a++) { const b = (a + 1) % 3, d = (a + 2) % 3;
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const vb = i ? P[b] : 0, vd = j ? P[d] : 0; if (vb === 0 && vd === 0) continue;
+        const p0 = [0,0,0], p1 = [0,0,0]; p0[b] = p1[b] = vb; p0[d] = p1[d] = vd; p1[a] = P[a]; seg3(c, cam, p0, p1, cols[a], 2.4, [7, 6], -T.dash); } }
+    [[P[0],P[1],0], [P[0],0,P[2]], [0,P[1],P[2]]].forEach(p => dot3(c, cam, p, '#b9c3d6', 4));
+    [[P[0],0,0,C.x,'x'], [0,P[1],0,C.y,'y'], [0,0,P[2],C.z,'z']].forEach(q => { dot3(c, cam, q.slice(0,3), q[3], 5); const lp = q.slice(0,3); lp[2] -= 0.9; text3(c, cam, lp, `${q[4]} = ${fmt(P[q[4] === 'x' ? 0 : q[4] === 'y' ? 1 : 2], 1)}`, { col: q[3], bold: true, size: 16 }); });
+    dot3(c, cam, P, C.pt, 9); const pp = P3(cam, P);
+    G.text(c, `P(${fmt(P[0], 1)}; ${fmt(P[1], 1)}; ${fmt(P[2], 1)})`, [pp[0] + 14, pp[1] - 24], { pill: '#0f2742', size: 16, align: 'left' });
+    const z = P.filter(x => x === 0).length;
+    const where = z === 3 ? 'P coincide com a origem O' : z === 2 ? `P está sobre o <b>eixo ${P[0] !== 0 ? 'x' : P[1] !== 0 ? 'y' : 'z'}</b>` : z === 1 ? `P está sobre o <b>plano ${P[2] === 0 ? 'xy' : P[1] === 0 ? 'xz' : 'yz'}</b> (fronteira de octantes)` : `P pertence ao <b>${ROM[oi]} octante</b> (${sgnS(OCT[oi])})`;
+    setHTML(this.info, `<span class="f">P = (${fmt(P[0], 1)}; ${fmt(P[1], 1)}; ${fmt(P[2], 1)})</span> &nbsp;→&nbsp; ${where}.`);
+  },
+  renderD(c, L) {
+    const st = state.esp, cam = this.cam, A = st.A, B = st.B, Cc = [B[0], B[1], A[2]], dx = B[0]-A[0], dy = B[1]-A[1], dz = B[2]-A[2];
+    const dxy = Math.hypot(dx, dy), d = Math.hypot(dxy, dz);
+    axes3D(c, cam, L);
+    const A0 = [A[0], A[1], 0], B0 = [B[0], B[1], 0];
+    seg3(c, cam, A, A0, '#b9c3d6', 1.6, [5, 5]); seg3(c, cam, B, B0, '#b9c3d6', 1.6, [5, 5]); seg3(c, cam, A0, B0, '#9aa8bf', 2, [6, 5]);   // projeções no plano xy
+    dot3(c, cam, A0, '#d7dfec', 4); dot3(c, cam, B0, '#d7dfec', 4);
+    const k1 = this.steps.reveal(1), k2 = this.steps.reveal(2), k3 = this.steps.reveal(3);
+    const part = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+    if (k1 > 0) { seg3(c, cam, A, part(A, Cc, k1), C.w, 5); if (k1 >= 1) text3(c, cam, M.mul(0.5, M.add(A, Cc)).map((x, i) => i === 2 ? x - 0.7 : x), `d_xy = ${fmt(dxy)}`, { col: C.w, bold: true, size: 17 }); }
+    if (k2 > 0) { seg3(c, cam, Cc, part(Cc, B, k2), C.z, 5); if (k2 >= 1) text3(c, cam, M.mul(0.5, M.add(Cc, B)).map((x, i) => i === 0 ? x + 0.7 : x), `Δz = ${fmt(Math.abs(dz))}`, { col: C.z, bold: true, size: 17 }); }
+    if (k3 > 0) { G.arrow(c, P3(cam, A), P3(cam, part(A, B, k3)), C.res, 5, 14); if (k3 >= 1) text3(c, cam, M.mul(0.5, M.add(A, B)).map((x, i) => i === 1 ? x - 0.8 : x), `d = ${fmt(d)}`, { pill: C.res, size: 17 }); }
+    if (this.steps.i === 0) seg3(c, cam, A, B, '#c9d3e3', 2, [6, 6]);
+    dot3(c, cam, A, C.pt, 9); dot3(c, cam, B, C.pt, 9);
+    let p = P3(cam, A); G.text(c, `A(${fmt(A[0], 1)}; ${fmt(A[1], 1)}; ${fmt(A[2], 1)})`, [p[0], p[1] - 24], { pill: '#0f2742', size: 15 });
+    p = P3(cam, B); G.text(c, `B(${fmt(B[0], 1)}; ${fmt(B[1], 1)}; ${fmt(B[2], 1)})`, [p[0], p[1] - 24], { pill: '#0f2742', size: 15 });
+    setHTML(this.info, `<span class="f">d(A, B) = √(Δx² + Δy² + Δz²) = √(${fmt(dx*dx)} + ${fmt(dy*dy)} + ${fmt(dz*dz)}) = <b>${fmt(d)}</b></span>`);
+  },
+  renderCmp(c, w, h) {
+    const st = state.esp, [a, b, cz] = st.cmp, cam = this.cam, pw = w / 3;
+    const d1 = Math.abs(a), d2 = Math.hypot(a, b), d3 = Math.hypot(a, b, cz);
+    const titles = ['R¹ — reta', 'R² — plano', 'R³ — espaço'];
+    for (let i = 0; i < 3; i++) {
+      c.save(); c.translate(i * pw, 0); c.beginPath(); c.rect(0, 0, pw, h); c.clip();
+      if (i) G.line(c, [0, 0], [0, h], '#c9d3e3', 2);
+      G.text(c, titles[i], [pw / 2, 22], { size: 19, bold: true, col: C.ink });
+      if (i === 0) {
+        const s = (pw - 40) / 13.5, ox = pw / 2, oy = h * 0.5, X = x => ox + x * s;
+        G.arrow(c, [8, oy], [pw - 8, oy], C.x, 3, 13);
+        for (let k = -6; k <= 6; k++) { G.line(c, [X(k), oy - 5], [X(k), oy + 5], C.x, 1.5); if (k && k % 2 === 0) G.text(c, fmt(k, 0), [X(k), oy + 18], { size: 12, col: C.mut }); }
+        G.line(c, [X(0), oy], [X(a), oy], C.res, 6); G.dot(c, [X(0), oy], '#fff', 6); G.dot(c, [X(a), oy], C.pt, 8);
+        G.text(c, 'O', [X(0), oy + 34], { size: 15, bold: true, math: true }); G.text(c, `B′(${fmt(a, 1)})`, [X(a), oy - 26], { size: 15, bold: true });
+        G.text(c, `d₁ = ${fmt(d1, 2)}`, [pw / 2, h - 28], { pill: C.res, size: 17 });
+      } else if (i === 1) {
+        const v = new View2D(c, pw, h, 6.8, 40); axes2D(v); const O = v.P([0, 0]), Bp = v.P([a, b]), Cp = v.P([a, 0]);
+        G.line(c, O, Cp, C.x, 4); G.line(c, Cp, Bp, C.y, 4); G.arrow(c, O, Bp, C.res, 4.5, 13); G.dot(c, Bp, C.pt, 8);
+        G.text(c, `d₂ = ${fmt(d2, 2)}`, [pw / 2, h - 28], { pill: C.res, size: 17 });
+      } else {
+        cam.setView(pw, h, 8.6, 40); axes3D(c, cam, 6.5, { grid: false });
+        const B3 = [a, b, cz], Bxy = [a, b, 0];
+        seg3(c, cam, [a,0,0], Bxy, C.y, 2, [5, 4]); seg3(c, cam, [0,b,0], Bxy, C.x, 2, [5, 4]); seg3(c, cam, Bxy, B3, C.z, 3, [5, 4]);
+        seg3(c, cam, [0,0,0], Bxy, C.w, 3, [6, 5]); arrow3(c, cam, [0,0,0], B3, C.res, 4.5); dot3(c, cam, B3, C.pt, 8);
+        G.text(c, `d₃ = ${fmt(d3, 2)}`, [pw / 2, h - 28], { pill: C.res, size: 17 });
+      }
+      c.restore();
+    }
+    setHTML(this.info, `<table class="cmp"><tr>
+      <td><b>1D</b><br><span class="f">d₁ = √(a²) = |a| = <b>${fmt(d1)}</b></span></td>
+      <td><b>2D</b><br><span class="f">d₂ = √(a² + b²) = √(${fmt(a*a)} + ${fmt(b*b)}) = <b>${fmt(d2)}</b></span></td>
+      <td><b>3D</b><br><span class="f">d₃ = √(a² + b² + c²) = √(${fmt(d2*d2)} + ${fmt(cz*cz)}) = <b>${fmt(d3)}</b></span></td></tr></table>
+      <div style="margin-top:4px">Cada dimensão acrescenta <b>um termo</b> sob a raiz. Com (a, b, c) = (2, 3, 6) o resultado em 3D é exatamente 7.</div>`);
+  }
+};
+
+/* =====================================================================
+   ABA 5 — PONTOS E DISTÂNCIAS EM Rⁿ
+   ===================================================================== */
+const AbaGen = {
+  names: ['x', 'y', 'z', 'w'],
+  init() {
+    this.cv = $('#cv5'); const ctl = $('#ctl5'); this.info = $('#info5'); this.cam = new Cam3D(); rotator(this.cv, this.cam);
+    const st = state.gen;
+    this.pills = Pills(ctl, [{ id:1, label:'R¹ (1D)' }, { id:2, label:'R² (2D)' }, { id:3, label:'R³ (3D)' }, { id:4, label:'R⁴ (n = 4)' }], st.n, id => { st.n = +id; this.buildTable(); this.steps.reset(); });
+    this.tbl = el('table', 'tbl'); ctl.appendChild(this.tbl);
+    this.steps = new Steps(ctl, () => this.list(), { title: 'Passo a passo', onChange: () => this.refreshTable() });
+    const bar = el('div', 'btnbar'); const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset(); bar.appendChild(bR); ctl.appendChild(bar);
+    this.buildTable();
+  },
+  buildTable() {
+    const st = state.gen, n = st.n, nm = this.names;
+    this.tbl.innerHTML = '<tr><th>coord.</th><th>aᵢ (ponto A)</th><th>bᵢ (ponto B)</th><th>bᵢ − aᵢ</th><th>(bᵢ − aᵢ)²</th></tr>';
+    this.cells = [];
+    for (let i = 0; i < n; i++) {
+      const tr = el('tr'); tr.innerHTML = `<td class="f"><i>${nm[i]}</i></td><td></td><td></td><td class="dd">—</td><td class="sq">—</td>`;
+      ['A', 'B'].forEach((k, j) => { const inp = el('input'); inp.type = 'number'; inp.step = 0.5; inp.value = st[k][i];
+        inp.oninput = () => { const v = parseFloat(inp.value); if (!isNaN(v)) { st[k][i] = v; this.steps.refresh(); } }; tr.children[1 + j].appendChild(inp); });
+      this.tbl.appendChild(tr); this.cells.push(tr);
+    }
+    const tf = el('tr'); tf.innerHTML = '<td colspan="4" style="text-align:right"><b>Σ (bᵢ − aᵢ)² = d²</b></td><td class="tot">—</td>'; this.tbl.appendChild(tf); this.tot = tf.querySelector('.tot');
+    const td = el('tr'); td.innerHTML = '<td colspan="4" style="text-align:right"><b>d(A, B) = √(Σ …)</b></td><td class="dres"><b>—</b></td>'; this.tbl.appendChild(td); this.dres = td.querySelector('.dres');
+  },
+  nums() { const st = state.gen, n = st.n, A = st.A.slice(0, n), B = st.B.slice(0, n), D = B.map((b, i) => b - A[i]), S = D.map(x => x*x), s = S.reduce((p, q) => p + q, 0); return { n, A, B, D, S, s, d: Math.sqrt(s) }; },
+  refreshTable() {
+    if (!this.cells) return; const q = this.nums(), i3 = this.steps.i;
+    this.cells.forEach((tr, i) => { tr.querySelector('.dd').textContent = i3 >= 3 ? fmt(q.D[i]) : '—'; tr.querySelector('.sq').textContent = i3 >= 4 ? fmt(q.S[i]) : '—'; });
+    this.tot.textContent = i3 >= 5 ? fmt(q.s) : '—'; this.dres.innerHTML = i3 >= 6 ? `<b>${fmt(q.d)}</b>` : '<b>—</b>';
+  },
+  list() {
+    const q = this.nums(), nm = this.names;
+    const sumF = q.D.map((x, i) => `(b<sub>${i+1}</sub> − a<sub>${i+1}</sub>)²`).join(' + ');
+    return [
+      `<b>Fórmula geral</b> (n = ${q.n}): <span class="f">d(A, B) = √( Σ (b<sub>i</sub> − a<sub>i</sub>)² ) = √(${sumF})</span>`,
+      `<b>Substituição:</b> <span class="f">d = √( ${q.A.map((a, i) => `(${fmt(q.B[i])} − ${par(a)})²`).join(' + ')} )</span>`,
+      `<b>Diferenças</b> bᵢ − aᵢ: <span class="f">d = √( ${q.D.map(x => par(x) + '²').join(' + ')} )</span>`,
+      `<b>Quadrados:</b> <span class="f">d = √( ${q.S.map(x => fmt(x)).join(' + ')} )</span>`,
+      `<b>Soma:</b> <span class="f">d = √${fmt(q.s)}</span>`,
+      `<b>Raiz:</b> <span class="f">d(A, B) = <b>${fmt(q.d)}</b></span> ${Math.abs(q.d - Math.round(q.d)) < 1e-9 ? '(valor exato)' : '(valor aproximado)'}.`
+    ];
+  },
+  reset() { Object.assign(state.gen, structuredClone(DEF.gen)); this.pills.set(state.gen.n); this.buildTable(); this.steps.reset(); },
+  nextStep() { this.steps.next(); },
+  render() {
+    const st = state.gen, f = fitCanvas(this.cv), c = f.ctx, w = f.w, h = f.h, q = this.nums(), n = q.n, bottom = 78; G.clear(c, w, h);
+    const R = clamp(Math.ceil(Math.max(1, ...q.A.map(Math.abs), ...q.B.map(Math.abs))) + 1, 3, 40);
+    const cam = this.cam; cam.enabled = n === 3;
+    if (n === 1) {
+      const v = new View2D(c, w, h, R, bottom); axes2D(v, { noAxes: true }); const oy = v.oy, X = x => v.ox + x * v.s;
+      G.arrow(c, [10, oy], [w - 10, oy], C.x, 3, 14); const ts = Math.max(1, Math.ceil(32 / v.s));
+      for (let k = -Math.floor(w / (2*v.s)); k <= Math.floor(w / (2*v.s)); k += ts) { G.line(c, [X(k), oy-5], [X(k), oy+5], C.x, 2); if (k) G.text(c, fmt(k, 0), [X(k), oy + 20], { size: 13, col: C.mut }); }
+      G.line(c, [X(q.A[0]), oy], [X(q.B[0]), oy], C.res, 6); G.dot(c, [X(q.A[0]), oy], C.pt, 9); G.dot(c, [X(q.B[0]), oy], C.pt, 9);
+      G.text(c, 'A', [X(q.A[0]), oy - 26], { size: 21, bold: true, italic: true, math: true }); G.text(c, 'B', [X(q.B[0]), oy - 26], { size: 21, bold: true, italic: true, math: true });
+      G.text(c, `d = ${fmt(q.d)}`, [(X(q.A[0]) + X(q.B[0])) / 2, oy + 50], { pill: C.res, size: 18 });
+    } else if (n === 2) {
+      const v = new View2D(c, w, h, R, bottom); axes2D(v); const a = v.P(q.A), b = v.P(q.B), cc = v.P([q.B[0], q.A[1]]);
+      G.line(c, a, cc, C.x, 5); G.line(c, cc, b, C.y, 5); G.arrow(c, a, b, C.res, 5, 14);
+      G.dot(c, a, C.pt, 9); G.dot(c, b, C.pt, 9);
+      G.text(c, `Δx = ${fmt(Math.abs(q.D[0]))}`, [(a[0] + cc[0]) / 2, a[1] + (q.D[1] > 0 ? 24 : -24)], { col: C.x, bold: true, size: 17 });
+      G.text(c, `Δy = ${fmt(Math.abs(q.D[1]))}`, [cc[0] + (q.D[0] > 0 ? 44 : -44), (cc[1] + b[1]) / 2], { col: C.y, bold: true, size: 17 });
+      G.text(c, `d = ${fmt(q.d)}`, [(a[0] + b[0]) / 2 - 30, (a[1] + b[1]) / 2 - 26], { pill: C.res, size: 17 });
+    } else if (n === 3) {
+      if (cam.auto) cam.yaw += T.dt * 0.0004; cam.setView(w, h, R * 1.35 + 1, bottom); axes3D(c, cam, R);
+      const [A, B] = [q.A, q.B], p1 = [B[0], A[1], A[2]], p2 = [B[0], B[1], A[2]];
+      seg3(c, cam, A, p1, C.x, 4); seg3(c, cam, p1, p2, C.y, 4); seg3(c, cam, p2, B, C.z, 4); arrow3(c, cam, A, B, C.res, 4.5);
+      dot3(c, cam, A, C.pt, 8); dot3(c, cam, B, C.pt, 8);
+      G.text(c, `d = ${fmt(q.d)}`, [P3(cam, B)[0] + 12, P3(cam, B)[1] - 24], { pill: C.res, size: 17, align: 'left' });
+      G.text(c, '↻ arraste para girar', [w - 90, 18], { size: 14, col: C.mut });
+    } else {
+      G.text(c, 'Em R⁴ não há desenho possível — mas a fórmula é a mesma:', [w / 2, h * 0.28], { size: 21, bold: true });
+      G.text(c, 'd(A, B) = √( (b₁−a₁)² + (b₂−a₂)² + (b₃−a₃)² + (b₄−a₄)² )', [w / 2, h * 0.4], { size: 24, math: true });
+      G.text(c, 'Cada coordenada contribui com um termo (bᵢ − aᵢ)² sob a raiz.', [w / 2, h * 0.52], { size: 18, col: C.mut });
+    }
+    // barras empilhadas: cada coordenada contribui com (Δᵢ)² para d²
+    const cols = [C.x, C.y, C.z, '#8d5bd0'], y0 = h - 54, W = w - 60;
+    if (this.steps.i >= 4 && q.s > 0) {
+      let x = 30; G.text(c, `d² = Σ (Δᵢ)² = ${fmt(q.s)}`, [30, y0 - 18], { align: 'left', size: 16, bold: true });
+      q.S.forEach((sq, i) => { const wd = Math.max(1, W * sq / q.s); c.fillStyle = cols[i]; c.fillRect(x, y0, wd, 30); if (wd > 70) G.text(c, `Δ${this.names[i]}² = ${fmt(sq)}`, [x + wd / 2, y0 + 15], { size: 14, col: '#fff', halo: false, pill: null }); x += wd; });
+    } else G.text(c, 'Avance os passos para ver como cada coordenada contribui para d².', [w / 2, y0 + 12], { size: 16, col: C.mut });
+    setHTML(this.info, `<span class="f">d(A, B) = √(${q.S.map(x => fmt(x)).join(' + ')}) = √${fmt(q.s)} = <b>${fmt(q.d)}</b></span> &nbsp; (em R<sup>${n}</sup>)`);
+  }
+};
+
+/* =====================================================================
+   ABA 6 — VETORES
+   ===================================================================== */
+const AbaVet = {
+  init() {
+    const st = state.vet; this.cv = $('#cv6'); const ctl = $('#ctl6'); this.info = $('#info6'); this.cam = new Cam3D(); rotator(this.cv, this.cam); this.v = null;
+    this.pills = Pills(ctl, [{ id:2, label:'Vetores no plano (2D)' }, { id:3, label:'Vetores no espaço (3D)' }], st.dim, id => { st.dim = +id; this.syncDim(); });
+    const r = () => this.steps.refresh(), z3 = [];
+    const mk = (arr, i, lab, col, is3) => { const s = Ctl.slider(ctl, { label: lab, min: -6, max: 6, step: 0.5, value: arr[i], color: col, onInput: v => { arr[i] = v; r(); } }); if (is3) z3.push(s.row); return s; };
+    this.sA = [mk(st.A, 0, 'x_A', C.x), mk(st.A, 1, 'y_A', C.y), mk(st.A, 2, 'z_A', C.z, true)];
+    this.sB = [mk(st.B, 0, 'x_B', C.x), mk(st.B, 1, 'y_B', C.y), mk(st.B, 2, 'z_B', C.z, true)];
+    this.z3 = z3;
+    const bar = el('div', 'btnbar');
+    this.bFree = el('button', 'btn sec', '⇉ Vetor livre (3 posições)'); this.bFree.onclick = () => { st.free = !st.free; this.bFree.classList.toggle('on', st.free); };
+    this.bMov = el('button', 'btn sec', '▶ Mover vetor'); this.bMov.onclick = () => { st.moving = !st.moving; this.bMov.classList.toggle('on', st.moving); };
+    this.bVer = el('button', 'btn sec', 'v̂ Mostrar versor'); this.bVer.onclick = () => { st.ver = !st.ver; this.bVer.classList.toggle('on', st.ver); };
+    this.bCw = el('button', 'btn sec', '= Comparar com w'); this.bCw.onclick = () => { st.cw = !st.cw; this.bCw.classList.toggle('on', st.cw); this.wrow.style.display = st.cw ? '' : 'none'; };
+    bar.append(this.bFree, this.bMov, this.bVer, this.bCw); ctl.appendChild(bar);
+    this.wrow = el('div'); this.wrow.style.display = 'none'; ctl.appendChild(this.wrow);
+    this.sW = ['x', 'y', 'z'].map((k, i) => { const s = Ctl.slider(this.wrow, { label: 'w_' + k, min: -8, max: 8, step: 0.5, value: st.w[i], color: C.v, onInput: v => { st.w[i] = v; } }); if (i === 2) z3.push(s.row); return s; });
+    const bw = el('button', 'btn sec sm', 'tornar w = v'); bw.onclick = () => { const V = M.sub(st.B, st.A); if (st.dim === 2) V[2] = 0; set3(st.w, V); this.sW.forEach((s, i) => s.set(st.w[i])); }; this.wrow.appendChild(bw);
+    this.steps = new Steps(ctl, () => this.list(), { title: 'Componentes, módulo e versor' });
+    const bar2 = el('div', 'btnbar');
+    const bU = el('button', 'btn', '➜ Usar v como u na Aba 7'); bU.onclick = () => { const V = M.sub(st.B, st.A); if (st.dim === 2) V[2] = 0; set3(state.u, V); bU.textContent = '✔ v enviado como u'; setTimeout(() => bU.textContent = '➜ Usar v como u na Aba 7', 1600); };
+    const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset(); bar2.append(bU, bR); ctl.appendChild(bar2);
+    camButtons(ctl, this.cam);
+    dragger(this.cv, () => (!this.v || state.vet.dim !== 2) ? [] : [{ id:'A', at:() => this.v.P(st.A) }, { id:'B', at:() => this.v.P(st.B) }], (id, px, py) => {
+      const w = this.v.inv(px, py), p = [clamp(snap(w[0]), -6, 6), clamp(snap(w[1]), -6, 6)];
+      st[id][0] = p[0]; st[id][1] = p[1]; const S = id === 'A' ? this.sA : this.sB; S[0].set(p[0]); S[1].set(p[1]); this.steps.refresh(); });
+    this.syncDim();
+  },
+  syncDim() { const d3 = state.vet.dim === 3; this.z3.forEach(r => r.style.display = d3 ? '' : 'none'); this.pills.set(state.vet.dim); this.cv.style.cursor = d3 ? 'grab' : 'default'; this.steps.reset(); },
+  list() {
+    const st = state.vet, n = st.dim, A = st.A.slice(0, n), B = st.B.slice(0, n), V = M.sub(B, A), m = M.mod(V), ver = M.versor(V), nm = ['x', 'y', 'z'].slice(0, n);
+    return [
+      `Um segmento orientado AB, descrito por suas <b>componentes</b>, é o vetor <span class="f">v = AB = B − A = (${nm.map(k => `${k}<sub>B</sub> − ${k}<sub>A</sub>`).join('; ')})</span>.`,
+      `<b>Substituindo:</b> <span class="f">v = (${B.map((b, i) => par(b) + ' − ' + par(A[i])).join('; ')})</span>.`,
+      `<b>Componentes:</b> <span class="f">v = ${vstr(V)}</span> — as mesmas em qualquer posição do vetor (vetor livre).`,
+      `<b>Módulo</b> (hipotenusa${n === 3 ? ' / diagonal' : ''}): <span class="f">|v| = √(${nm.map(k => `v<sub>${k}</sub>²`).join(' + ')}) = √(${V.map(x => par(x) + '²').join(' + ')})</span>.`,
+      `<span class="f">|v| = √${fmt(m*m)} ≈ <b>${fmt(m)}</b></span>.`,
+      m < 1e-9 ? 'O vetor é nulo: não possui versor.' : `<b>Versor:</b> <span class="f">v̂ = v/|v| = (${V.map(x => fmt(x) + '/' + fmt(m)).join('; ')}) ≈ ${vstr(ver)}</span>, com <span class="f">|v̂| = 1</span> ✔`
+    ];
+  },
+  reset() { Object.assign(state.vet, structuredClone(DEF.vet)); const s = state.vet; this.sA.forEach((x, i) => x.set(s.A[i])); this.sB.forEach((x, i) => x.set(s.B[i])); this.sW.forEach((x, i) => x.set(s.w[i]));
+    [this.bFree, this.bMov, this.bVer, this.bCw].forEach(b => b.classList.remove('on')); this.wrow.style.display = 'none'; this.syncDim(); },
+  nextStep() { this.steps.next(); },
+  render(now) {
+    const st = state.vet, f = fitCanvas(this.cv), c = f.ctx, w = f.w, hh = f.h, d3 = st.dim === 3, cam = this.cam; G.clear(c, w, hh);
+    let P;
+    if (!d3) { const v = this.v = new View2D(c, w, hh, 6.5); axes2D(v); P = p => v.P(p); cam.enabled = false; }
+    else { this.v = null; cam.enabled = true; if (cam.auto) cam.yaw += T.dt * 0.0004; cam.setView(w, hh, 8.2); axes3D(c, cam, 6.5); P = p => cam.project(p).slice(0, 2); }
+    const z = d3 ? 1 : 0, A = [st.A[0], st.A[1], st.A[2] * z], B = [st.B[0], st.B[1], st.B[2] * z], V = M.sub(B, A), m = M.mod(V), ver = M.versor(V), O = [0, 0, 0];
+    const ln = (a, b, col, lw, dash) => G.line(c, P(a), P(b), col, lw, dash, -T.dash), ar = (a, b, col, lw, dash) => G.arrow(c, P(a), P(b), col, lw, 13, dash, -T.dash);
+    const tip = (a, b, txt, o) => { const pa = P(a), pb = P(b), dx = pb[0]-pa[0], dy = pb[1]-pa[1], L = Math.hypot(dx, dy) || 1; G.text(c, txt, [pb[0] + dx/L*18, pb[1] + dy/L*18], o); };
+    const nrm = (a, b, txt, o, off = 20) => { const pa = P(a), pb = P(b), dx = pb[0]-pa[0], dy = pb[1]-pa[1], L = Math.hypot(dx, dy) || 1; G.text(c, txt, [(pa[0]+pb[0])/2 - dy/L*off, (pa[1]+pb[1])/2 + dx/L*off], o); };
+    const Q = d3 ? [-3, 4, 2] : [-4, 3.5, 0], vtxt = 'v = ' + vstr(V, d3 ? 3 : 2);
+    // vetor livre: o mesmo vetor em 3 posições (A→B, O→v, Q→Q+v), unidos por linhas de translação
+    if (st.free) {
+      ln(A, O, '#9aa8bf', 1.6, [5, 5]); ln(A, Q, '#9aa8bf', 1.6, [5, 5]);
+      c.save(); c.globalAlpha = 0.65; ar(O, V, C.u, 4); ar(Q, M.add(Q, V), C.u, 4); c.restore();
+      tip(O, V, 'v', { col: C.u, bold: true, size: 19, math: true, italic: true }); tip(Q, M.add(Q, V), 'v', { col: C.u, bold: true, size: 19, math: true, italic: true });
+      const pq = P(Q); G.text(c, '≡ mesmo vetor, mesmas componentes', [pq[0], pq[1] - 26], { size: 14, col: C.mut });
+    }
+    if (st.moving) {   // cópia "fantasma" que desliza por A → O → Q → A sem alterar as componentes
+      const path = [A, O, Q, A], tt = (now / 1900) % 3, i = Math.floor(tt); let k = tt - i; k = k * k * (3 - 2 * k);
+      const s0 = path[i].map((x, j) => lerp(x, path[i + 1][j], k)); ar(s0, M.add(s0, V), C.v, 5); const pe = P(M.add(s0, V)); G.text(c, vtxt, [pe[0], pe[1] - 22], { pill: C.v, size: 15 });
+    }
+    if (st.cw) { const W = d3 ? st.w.slice() : [st.w[0], st.w[1], 0]; ar(A, M.add(A, W), C.v, 7); G.text(c, 'w', [P(M.add(A, W))[0] + 14, P(M.add(A, W))[1] - 14], { col: C.v, bold: true, size: 19, italic: true, math: true }); }
+    // componentes de v (catetos): x vermelho, y verde, z azul
+    const p1 = M.add(A, [V[0], 0, 0]), p2 = M.add(p1, [0, V[1], 0]);
+    ln(A, p1, C.x, 3, [8, 5]); ln(p1, p2, C.y, 3, [8, 5]); if (d3) ln(p2, B, C.z, 3, [8, 5]);
+    if (Math.abs(V[0]) > 0.01) nrm(A, p1, `vₓ = ${fmt(V[0])}`, { col: C.x, bold: true, size: 15 }, V[1] > 0 ? -22 : 22);
+    if (Math.abs(V[1]) > 0.01) nrm(p1, p2, `v_y = ${fmt(V[1])}`, { col: C.y, bold: true, size: 15 }, V[0] > 0 ? 28 : -28);
+    if (d3 && Math.abs(V[2]) > 0.01) nrm(p2, B, `v_z = ${fmt(V[2])}`, { col: C.z, bold: true, size: 15 }, 28);
+    // versor (círculo/esferas de raio 1 como "régua")
+    const showVer = (st.ver || this.steps.i >= 6) && m > 1e-9;
+    if (showVer) {
+      const ring = (u1, u2) => { const pts = []; for (let t = 0; t <= 48; t++) { const a = t / 48 * Math.PI * 2; pts.push(P(M.add(A, M.add(M.mul(Math.cos(a), u1), M.mul(Math.sin(a), u2))))); } for (let t = 0; t < 48; t++) G.line(c, pts[t], pts[t+1], '#c9a6d9', 1.8, [5, 4]); };
+      ring([1,0,0], [0,1,0]); if (d3) { ring([1,0,0], [0,0,1]); ring([0,1,0], [0,0,1]); }
+      ar(A, M.add(A, ver), C.ver, 6); tip(A, M.add(A, ver), 'v̂', { col: C.ver, bold: true, size: 22, math: true });
+    }
+    // o vetor v (A → B)
+    ar(A, B, C.u, 4.5); nrm(A, B, 'v', { col: C.u, bold: true, size: 22, math: true, italic: true }, -20);
+    if (this.steps.i >= 4 || showVer) nrm(A, B, `|v| = ${fmt(m)}`, { pill: '#0f2742', size: 15 }, 26);
+    G.dot(c, P(A), C.pt, 8); G.dot(c, P(B), C.pt, 8);
+    const pa = P(A), pb = P(B);
+    G.text(c, `A${vstr(A, d3 ? 3 : 2)}`, [pa[0], pa[1] + 26], { size: 15, bold: true }); G.text(c, `B${vstr(B, d3 ? 3 : 2)}`, [pb[0], pb[1] - 26], { size: 15, bold: true });
+    let html = `<span class="f"><b>v</b> = B − A = ${vstr(V, d3 ? 3 : 2)}</span> &nbsp;·&nbsp; <span class="f">|v| = <b>${fmt(m)}</b></span> &nbsp;·&nbsp; <span class="f">v̂ = ${m < 1e-9 ? '—' : vstr(ver, d3 ? 3 : 2)}</span>`;
+    if (st.cw) { const W = d3 ? st.w.slice() : [st.w[0], st.w[1], 0], par_ = M.mod(M.cross(V, W)) < 1e-9, same = M.dot(V, W) > 0, eqm = Math.abs(M.mod(V) - M.mod(W)) < 1e-9;
+      const ck = (b, t) => `<span class="badge ${b ? 'pos' : 'neg'}">${b ? '✔' : '✘'} ${t}</span>`;
+      html += `<br>Comparando v e w: ${ck(eqm, 'mesmo módulo')} ${ck(par_, 'mesma direção')} ${ck(par_ && same, 'mesmo sentido')} ⇒ <b>${eqm && par_ && same ? 'v = w' : 'v ≠ w'}</b>`; }
+    setHTML(this.info, html);
+  }
+};
+
+/* =====================================================================
+   ABA 7 — OPERAÇÕES COM VETORES
+   ===================================================================== */
+const AbaOp = {
+  init() {
+    this.cv = $('#cv7'); this.ctl = $('#ctl7'); this.info = $('#info7'); this.cam = new Cam3D(); rotator(this.cv, this.cam);
+    this.sec = 'a'; this.mode = 'par'; this.anim = { t: 1, run: false, t0: 0 }; this.steps = {};
+    this.pills = Pills($('#sub7'), [{ id:'a', label:'a) Soma' }, { id:'b', label:'b) Subtração' }, { id:'c', label:'c) Escalar α·v' }, { id:'d', label:'d) Produto escalar' }, { id:'e', label:'e) Produto vetorial' }, { id:'f', label:'f) Produto misto' }], 'a', id => this.setSec(id));
+    const ctl = this.ctl, S = [];
+    const add = (label, arr, i, col, modes) => { const s = Ctl.slider(ctl, { label, min: -5, max: 5, step: 0.5, value: arr[i], color: col, onInput: v => { arr[i] = v; this.update(); } }); s.row.dataset.m = modes; S.push({ s, arr, i }); };
+    add('u<sub>x</sub>', state.u, 0, C.u, 'abcdef'); add('u<sub>y</sub>', state.u, 1, C.u, 'abcdef'); add('u<sub>z</sub>', state.u, 2, C.u, 'ef');
+    add('v<sub>x</sub>', state.v, 0, C.v, 'abdef'); add('v<sub>y</sub>', state.v, 1, C.v, 'abdef'); add('v<sub>z</sub>', state.v, 2, C.v, 'ef');
+    add('w<sub>x</sub>', state.w, 0, C.w, 'f'); add('w<sub>y</sub>', state.w, 1, C.w, 'f'); add('w<sub>z</sub>', state.w, 2, C.w, 'f');
+    this.S = S;
+    this.sAl = Ctl.slider(ctl, { label: 'α (escalar)', min: -3, max: 3, step: 0.1, value: state.alpha, color: C.res, onInput: v => { state.alpha = v; this.update(); } }); this.sAl.row.dataset.m = 'c';
+    const sb = el('div', 'scalebar'); sb.dataset.m = 'c';
+    sb.innerHTML = '<div class="z z1">α &lt; −1<br>inverte e estica</div><div class="z z2">−1 &lt; α &lt; 0<br>inverte e encolhe</div><div class="z z3">0 &lt; α &lt; 1<br>encolhe</div><div class="z z4">α &gt; 1<br>estica</div><div class="mk"></div>';
+    ctl.appendChild(sb); this.mk = sb.querySelector('.mk');
+    const ab = el('div', 'btnbar'); ab.dataset.m = 'ab';
+    const bAn = el('button', 'btn', '▶ Animar construção'); bAn.onclick = () => { this.anim = { t: 0, run: true, t0: T.now }; }; ab.appendChild(bAn);
+    this.modePills = Pills(ab, [{ id:'par', label:'Regra do paralelogramo' }, { id:'poly', label:'Regra do polígono' }], 'par', id => { this.mode = id; this.anim = { t: 0, run: true, t0: T.now }; });
+    this.modePills.box.style.margin = '0'; ctl.appendChild(ab);
+    const ob = el('div', 'btnbar');
+    const bI = el('button', 'btn sec', '⇩ Importar vetor da Aba 6 como u'); bI.onclick = () => { const s = state.vet, V = M.sub(s.B, s.A); if (s.dim === 2) V[2] = 0; set3(state.u, V); this.syncSliders(); this.update(); };
+    const bR = el('button', 'btn sec', '↺ Resetar'); bR.onclick = () => this.reset(); ob.append(bI, bR); ctl.appendChild(ob);
+    camButtons(ctl, this.cam).dataset.m = 'ef';
+    // passo a passo de cada operação
+    $$('#enun7 .sec[data-sec]').forEach(b => { const id = b.dataset.sec, host = $('.stepshost', b), btn = $('.exbtn', b);
+      this.steps[id] = new Steps(host, () => this.list(id), { title: 'Exemplo numérico' }); host.style.display = 'none';
+      btn.onclick = () => { const open = host.style.display === 'none'; host.style.display = open ? '' : 'none'; if (open) { this.steps[id].reset(); this.steps[id].next(); } }; });
+    this.setSec('a');
+  },
+  syncSliders() { this.S.forEach(o => o.s.set(o.arr[o.i])); this.sAl.set(state.alpha); },
+  reset() { set3(state.u, DEF.u); set3(state.v, DEF.v); set3(state.w, DEF.w); state.alpha = DEF.alpha; this.syncSliders(); this.update(); },
+  setSec(id) {
+    this.sec = id; this.pills.set(id); this.anim = { t: 1, run: false, t0: 0 };
+    $$('#enun7 .sec[data-sec]').forEach(b => b.style.display = b.dataset.sec === id ? '' : 'none');
+    $$('[data-m]', this.ctl).forEach(r => r.style.display = r.dataset.m.includes(id) ? '' : 'none');
+    for (const k in this.steps) { this.steps[k].reset(); $('#enun7 .sec[data-sec="' + k + '"] .stepshost').style.display = 'none'; }
+    if (id === 'a' || id === 'b') this.anim = { t: 0, run: true, t0: T.now };
+  },
+  update() { const s = this.steps[this.sec]; if (s) s.refresh(); },
+  nextStep() { const host = $('#enun7 .sec[data-sec="' + this.sec + '"] .stepshost'); if (host.style.display === 'none') { host.style.display = ''; this.steps[this.sec].reset(); } this.steps[this.sec].next(); },
+  show() { this.setSec(this.sec); },
+  /* ----- textos do passo a passo de cada operação ----- */
+  list(id) {
+    const u = state.u, v = state.v, w = state.w, u2 = u.slice(0, 2), v2 = v.slice(0, 2), al = state.alpha;
+    const V2 = a => `(${fmt(a[0])}; ${fmt(a[1])})`, dados = `<b>Dados:</b> <span class="f">u = ${V2(u2)}</span> e <span class="f">v = ${V2(v2)}</span>.`;
+    if (id === 'a') { const s = M.add(u2, v2); return [dados, `<b>Fórmula:</b> <span class="f">u + v = (u<sub>x</sub> + v<sub>x</sub>; u<sub>y</sub> + v<sub>y</sub>)</span>. Substituindo: <span class="f">u + v = (${par(u2[0])} + ${par(v2[0])}; ${par(u2[1])} + ${par(v2[1])})</span>.`,
+      `<b>Cada componente:</b> x: ${par(u2[0])} + ${par(v2[0])} = ${fmt(s[0])} &nbsp;·&nbsp; y: ${par(u2[1])} + ${par(v2[1])} = ${fmt(s[1])}.`, `<b>Resultado:</b> <span class="f">u + v = ${V2(s)}</span>, com <span class="f">|u + v| = ${fmt(M.mod(s))}</span>.`]; }
+    if (id === 'b') { const s = M.sub(u2, v2); return [dados, `<b>Fórmula:</b> <span class="f">u − v = u + (−v) = (u<sub>x</sub> − v<sub>x</sub>; u<sub>y</sub> − v<sub>y</sub>)</span>. Substituindo: <span class="f">u − v = (${par(u2[0])} − ${par(v2[0])}; ${par(u2[1])} − ${par(v2[1])})</span>.`,
+      `<b>Cada componente:</b> x: ${par(u2[0])} − ${par(v2[0])} = ${fmt(s[0])} &nbsp;·&nbsp; y: ${par(u2[1])} − ${par(v2[1])} = ${fmt(s[1])}.`, `<b>Resultado:</b> <span class="f">u − v = ${V2(s)}</span>, com <span class="f">|u − v| = ${fmt(M.mod(s))}</span> (a outra diagonal do paralelogramo).`]; }
+    if (id === 'c') { const s = M.mul(al, u2); return [`<b>Dados:</b> <span class="f">u = ${V2(u2)}</span> e <span class="f">α = ${fmt(al, 1)}</span>.`, `<b>Fórmula:</b> <span class="f">α·u = (α u<sub>x</sub>; α u<sub>y</sub>)</span>. Substituindo: <span class="f">α·u = (${par(al)}·${par(u2[0])}; ${par(al)}·${par(u2[1])})</span>.`,
+      `<b>Cada componente:</b> x: ${fmt(al * u2[0])} &nbsp;·&nbsp; y: ${fmt(al * u2[1])}.`, `<b>Resultado:</b> <span class="f">α·u = ${V2(s)}</span>; módulo <span class="f">|α||u| = ${fmt(Math.abs(al), 1)}·${fmt(M.mod(u2))} = ${fmt(M.mod(s))}</span>.`]; }
+    if (id === 'd') { const d = M.dot(u2, v2), mu = M.mod(u2), mv = M.mod(v2), th = M.angle(u2, v2) * 180 / Math.PI;
+      return [dados, `<b>Fórmula algébrica:</b> <span class="f">u·v = u<sub>x</sub>v<sub>x</sub> + u<sub>y</sub>v<sub>y</sub></span>. Substituindo: <span class="f">u·v = (${par(u2[0])})(${par(v2[0])}) + (${par(u2[1])})(${par(v2[1])})</span>.`,
+      `<b>Produtos:</b> <span class="f">u·v = ${fmt(u2[0]*v2[0])} + ${par(u2[1]*v2[1])}</span>.`, `<b>Resultado:</b> <span class="f">u·v = <b>${fmt(d)}</b></span> (um número, não um vetor).`,
+      mu < 1e-9 || mv < 1e-9 ? 'Vetor nulo: o ângulo não está definido.' : `<b>Conferindo pela definição geométrica:</b> <span class="f">cos θ = u·v / (|u||v|) = ${fmt(d)} / (${fmt(mu)}·${fmt(mv)}) = ${fmt(d/(mu*mv), 3)}</span> ⇒ <span class="f">θ ≈ ${fmt(th, 1)}°</span> e <span class="f">|u||v|cos θ = ${fmt(mu*mv*Math.cos(th*Math.PI/180))}</span> ✔`]; }
+    if (id === 'e') { const cr = M.cross(u, v), m = M.mod(cr);
+      const det = `<table class="det"><tr><td><b>i</b></td><td><b>j</b></td><td><b>k</b></td></tr><tr><td>${fmt(u[0])}</td><td>${fmt(u[1])}</td><td>${fmt(u[2])}</td></tr><tr><td>${fmt(v[0])}</td><td>${fmt(v[1])}</td><td>${fmt(v[2])}</td></tr></table>`;
+      return [`<b>Dados:</b> <span class="f">u = ${vstr(u)}</span> e <span class="f">v = ${vstr(v)}</span>.`, `<b>Determinante simbólico:</b> <span class="f">u × v =</span>${det}`,
+        `<b>Expandindo (cofatores):</b><br><span class="f">u × v = <b>i</b>(${par(u[1])}·${par(v[2])} − ${par(u[2])}·${par(v[1])}) − <b>j</b>(${par(u[0])}·${par(v[2])} − ${par(u[2])}·${par(v[0])}) + <b>k</b>(${par(u[0])}·${par(v[1])} − ${par(u[1])}·${par(v[0])})</span>`,
+        `<b>Cada componente:</b> i: ${fmt(u[1]*v[2])} − ${par(u[2]*v[1])} = ${fmt(cr[0])} &nbsp;·&nbsp; j: −(${fmt(u[0]*v[2])} − ${par(u[2]*v[0])}) = ${fmt(cr[1])} &nbsp;·&nbsp; k: ${fmt(u[0]*v[1])} − ${par(u[1]*v[0])} = ${fmt(cr[2])}.`,
+        `<b>Resultado:</b> <span class="f">u × v = ${vstr(cr)}</span>, <span class="f">|u × v| = ${fmt(m)}</span> = área do paralelogramo. Verificação: <span class="f">(u×v)·u = ${fmt(M.dot(cr, u))}</span> e <span class="f">(u×v)·v = ${fmt(M.dot(cr, v))}</span> (perpendicular a ambos).`]; }
+    const vw = M.cross(v, w), tri = M.dot(u, vw);   // f
+    return [`<b>Dados:</b> <span class="f">u = ${vstr(u)}</span>, <span class="f">v = ${vstr(v)}</span>, <span class="f">w = ${vstr(w)}</span>.`,
+      `<b>Primeiro v × w:</b> <span class="f">v × w = (${par(v[1])}·${par(w[2])} − ${par(v[2])}·${par(w[1])}; ${par(v[2])}·${par(w[0])} − ${par(v[0])}·${par(w[2])}; ${par(v[0])}·${par(w[1])} − ${par(v[1])}·${par(w[0])}) = ${vstr(vw)}</span>.`,
+      `<b>Depois o produto escalar:</b> <span class="f">u·(v × w) = ${par(u[0])}·${par(vw[0])} + ${par(u[1])}·${par(vw[1])} + ${par(u[2])}·${par(vw[2])}</span>.`,
+      `<b>Resultado:</b> <span class="f">u·(v × w) = <b>${fmt(tri)}</b></span> ⇒ volume = |${fmt(tri)}| = <b>${fmt(Math.abs(tri))}</b>${Math.abs(tri) < 1e-9 ? ' (u, v, w coplanares)' : tri > 0 ? ' (orientação positiva)' : ' (orientação negativa)'}.`];
+  },
+  render(now) {
+    const f = fitCanvas(this.cv), c = f.ctx, w = f.w, hh = f.h; G.clear(c, w, hh);
+    if (this.anim.run) { this.anim.t = (now - this.anim.t0) / 2800; if (this.anim.t >= 1) { this.anim.t = 1; this.anim.run = false; } }
+    this.mk.style.left = `calc(${clamp((state.alpha + 3) / 6, 0, 1) * 100}% - 2px)`;
+    const sec = this.sec; this.cam.enabled = sec === 'e' || sec === 'f'; if (this.cam.auto && this.cam.enabled) this.cam.yaw += T.dt * 0.0004;
+    if (sec === 'e') this.render3E(c, w, hh); else if (sec === 'f') this.render3F(c, w, hh); else this.render2D(c, w, hh);
+  },
+  render2D(c, w, hh) {
+    const sec = this.sec, u = state.u.slice(0, 2), v = state.v.slice(0, 2), al = state.alpha, t = this.anim.t;
+    const mx = Math.max(...[u, v, M.add(u, v), M.sub(u, v), M.mul(al, u)].flat().map(Math.abs)), R = clamp(Math.ceil(mx) + 1.5, 6.5, 24);
+    const V = new View2D(c, w, hh, R); axes2D(V); const P = p => V.P(p), O = [0, 0], uv = M.add(u, v), umv = M.sub(u, v);
+    const tipLab = (a, b, txt, o) => { const pa = P(a), pb = P(b), dx = pb[0]-pa[0], dy = pb[1]-pa[1], L = Math.hypot(dx, dy) || 1; G.text(c, txt, [pb[0] + dx/L*20, pb[1] + dy/L*20], o); };
+    /* seta parcial (progresso k de 0 a 1) com rótulo quando completa */
+    const AR = (a, b, k, col, lw = 4, lab = null, o = {}) => { if (k <= 0) return; const e = [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      c.save(); if (o.alpha) c.globalAlpha = o.alpha; G.arrow(c, P(a), P(e), col, lw, 13, o.dash || null, -T.dash); c.restore();
+      if (lab && k >= 1) tipLab(a, b, lab, { col, bold: true, size: 20, math: true, italic: true }); };
+    const fillPoly = (pts, col) => G.poly(c, pts.map(P), col, null);
+    let html = '';
+    if (sec === 'a') {
+      if (this.mode === 'par') {
+        fillPoly([O, u, uv, v], `rgba(123,44,191,${0.1 * seg(t, 0.5, 0.75)})`);
+        AR(O, u, seg(t, 0, 0.25), C.u, 4.5, 'u'); AR(O, v, seg(t, 0.25, 0.5), C.v, 4.5, 'v');
+        AR(u, uv, seg(t, 0.5, 0.75), C.v, 2.5, null, { dash: [7, 6], alpha: 0.85 }); AR(v, uv, seg(t, 0.5, 0.75), C.u, 2.5, null, { dash: [7, 6], alpha: 0.85 });
+        AR(O, uv, seg(t, 0.75, 1), C.res, 5.5, 'u + v');
+      } else {
+        AR(O, u, seg(t, 0, 0.3), C.u, 4.5, 'u'); AR(u, uv, seg(t, 0.3, 0.6), C.v, 4.5, 'v'); AR(O, uv, seg(t, 0.6, 1), C.res, 5.5, 'u + v');
+      }
+      html = `<span class="f"><b>u + v</b> = ${vstr(u)} + ${vstr(v)} = <b>${vstr(uv)}</b></span> &nbsp;·&nbsp; <span class="f">|u + v| = ${fmt(M.mod(uv))}</span> ${M.mod(uv) <= M.mod(u) + M.mod(v) + 1e-9 ? '≤ |u| + |v| = ' + fmt(M.mod(u) + M.mod(v)) : ''}`;
+    } else if (sec === 'b') {
+      const mv = M.mul(-1, v);
+      fillPoly([O, u, uv, v], `rgba(123,44,191,${0.08 * seg(t, 0.85, 1)})`);
+      AR(O, u, seg(t, 0, 0.2), C.u, 4.5, 'u'); AR(O, v, seg(t, 0, 0.2), C.v, 3, 'v', { alpha: 0.6 });
+      AR(O, mv, seg(t, 0.2, 0.4), C.v, 3, '−v', { dash: [6, 5] });
+      AR(u, M.add(u, mv), seg(t, 0.4, 0.65), C.v, 4, null, { dash: [8, 6] });
+      AR(O, umv, seg(t, 0.65, 0.85), C.res, 5.5, 'u − v');
+      AR(v, u, seg(t, 0.85, 1), C.res, 3, null, { dash: [8, 6], alpha: 0.9 });
+      if (t >= 1) { const pm = P(M.mul(0.5, M.add(u, v))); G.text(c, 'u − v (outra diagonal)', [pm[0], pm[1] + 26], { col: C.res, bold: true, size: 15 }); }
+      html = `<span class="f"><b>u − v</b> = u + (−v) = ${vstr(u)} + ${vstr(mv)} = <b>${vstr(umv)}</b></span> &nbsp;·&nbsp; <span class="f">|u − v| = ${fmt(M.mod(umv))}</span>`;
+    } else if (sec === 'c') {
+      const au = M.mul(al, u), dir = M.versor(u), far = 60;
+      if (M.mod(u) > 1e-9) G.line(c, P(M.mul(-far, dir)), P(M.mul(far, dir)), '#d9c9ea', 1.5, [7, 6]);
+      AR(O, au, 1, C.res, 8, 'α·u', { alpha: 0.85 }); AR(O, u, 1, C.u, 4, 'u');
+      const kind = al === 0 ? 'vetor nulo' : al > 1 ? 'estica (mesmo sentido)' : al > 0 && al < 1 ? 'encolhe (mesmo sentido)' : al === 1 ? 'igual a u' : al === -1 ? 'sentido oposto, mesmo módulo' : al < -1 ? 'inverte o sentido e estica' : 'inverte o sentido e encolhe';
+      html = `<span class="f"><b>α·u</b> = ${fmt(al, 1)} · ${vstr(u)} = <b>${vstr(au)}</b></span> &nbsp;·&nbsp; <span class="f">|α·u| = |α||u| = ${fmt(Math.abs(al), 1)}·${fmt(M.mod(u))} = ${fmt(M.mod(au))}</span> &nbsp;⇒&nbsp; <b>${kind}</b>`;
+    } else {   // d — produto escalar
+      const d = M.dot(u, v), mu = M.mod(u), mv = M.mod(v), th = M.angle(u, v), perp = Math.abs(d) < 0.005;
+      if (mu > 1e-9) { const F = M.mul(d / (mu * mu), u); G.line(c, P(v), P(F), '#8a96aa', 2, [6, 5]); G.line(c, P(O), P(F), '#16a34a', 9); }
+      AR(O, u, 1, C.u, 4.5, 'u'); AR(O, v, 1, C.v, 4.5, 'v');
+      if (mu > 1e-9 && mv > 1e-9) {
+        const a1 = Math.atan2(u[1], u[0]); let dl = Math.atan2(v[1], v[0]) - a1; while (dl > Math.PI) dl -= 2 * Math.PI; while (dl < -Math.PI) dl += 2 * Math.PI;
+        const o = P(O), r = clamp(0.4 * Math.min(mu, mv) * V.s, 26, 60);
+        c.save(); c.beginPath(); c.moveTo(o[0], o[1]); c.arc(o[0], o[1], r, -a1, -(a1 + dl), dl > 0); c.closePath(); c.fillStyle = perp ? 'rgba(217,119,6,.25)' : 'rgba(123,44,191,.18)'; c.fill();
+        c.strokeStyle = perp ? '#d97706' : C.res; c.lineWidth = 3; c.stroke(); c.restore();
+        const am = a1 + dl / 2; G.text(c, perp ? '∟ 90°' : `θ = ${fmt(th * 180 / Math.PI, 1)}°`, [o[0] + (r + 34) * Math.cos(am), o[1] - (r + 34) * Math.sin(am)], { pill: perp ? '#d97706' : C.res, size: 16 });
+        if (perp) { const e1 = M.versor(u), e2 = M.versor(v), s = 18 / V.s; G.poly(c, [P(M.mul(s, e1)), P(M.mul(s, M.add(e1, e2))), P(M.mul(s, e2))], null, '#d97706', 3); }
+      }
+      const badge = perp ? '<span class="badge zero">u·v = 0 ⇒ perpendiculares ∟</span>' : d > 0 ? '<span class="badge pos">u·v &gt; 0 ⇒ ângulo agudo</span>' : '<span class="badge neg">u·v &lt; 0 ⇒ ângulo obtuso</span>';
+      html = `${badge} &nbsp; <span class="f">algébrica: u·v = ${fmt(u[0]*v[0])} + ${par(u[1]*v[1])} = <b>${fmt(d)}</b></span> &nbsp;·&nbsp; <span class="f">geométrica: |u||v|cos θ = ${fmt(mu)}·${fmt(mv)}·${fmt(Math.cos(th), 3)} = <b>${fmt(mu * mv * Math.cos(th))}</b></span> <span style="color:#7fe0b5">(a projeção de v sobre u está em verde)</span>`;
+    }
+    setHTML(this.info, html);
+  },
+  /* cenas 3D (e, f) */
+  render3E(c, w, hh) {
+    const cam = this.cam, u = state.u, v = state.v, cr = M.cross(u, v), m = M.mod(cr), O = [0, 0, 0]; cam.setView(w, hh, 9); axes3D(c, cam, 7);
+    poly3(c, cam, [O, u, M.add(u, v), v], 'rgba(247,127,0,.16)', '#c9822a', 1.8);
+    arrow3(c, cam, O, u, C.u, 4.5); arrow3(c, cam, O, v, C.v, 4.5);
+    text3(c, cam, M.mul(1.1, u), 'u', { col: C.u, bold: true, size: 22, italic: true, math: true }); text3(c, cam, M.mul(1.1, v), 'v', { col: C.v, bold: true, size: 22, italic: true, math: true });
+    const k = m > 7 ? 7 / m : 1;
+    if (m > 1e-6) {
+      const wv = M.mul(k, cr); arrow3(c, cam, O, wv, C.res, 6); text3(c, cam, M.mul(1.12, wv), 'u × v', { pill: C.res, size: 17 });
+      // regra da mão direita: seta curva de u para v em torno de u × v
+      const uh = M.versor(u), vp = M.sub(v, M.mul(M.dot(v, uh), uh));
+      if (M.mod(vp) > 1e-9) { const eh = M.versor(vp), th = M.angle(u, v), r = clamp(0.45 * Math.min(M.mod(u), M.mod(v)), 0.8, 2.2), pts = [];
+        for (let i = 0; i <= 28; i++) { const a = th * i / 28; pts.push(M.add(M.mul(r * Math.cos(a), uh), M.mul(r * Math.sin(a), eh))); }
+        for (let i = 0; i < 27; i++) seg3(c, cam, pts[i], pts[i+1], '#16a34a', 3.5); arrow3(c, cam, pts[26], pts[28], '#16a34a', 3.5);
+        text3(c, cam, M.mul(1.45, pts[14]), 'mão direita', { col: '#15803d', bold: true, size: 14 }); }
+    }
+    G.text(c, '↻ arraste para girar', [w - 90, hh - 16], { size: 14, col: C.mut });
+    const th = M.angle(u, v), area = m;
+    setHTML(this.info, `<span class="f"><b>u × v</b> = ${vstr(cr)}</span> &nbsp;·&nbsp; <span class="f">|u × v| = ${fmt(m)}</span> &nbsp;·&nbsp; <span class="f">|u||v| sen θ = ${fmt(M.mod(u))}·${fmt(M.mod(v))}·${fmt(Math.sin(th), 3)} = ${fmt(M.mod(u) * M.mod(v) * Math.sin(th))}</span><br>Área do paralelogramo = <b>${fmt(area)}</b> &nbsp;·&nbsp; (u×v)·u = ${fmt(M.dot(cr, u))}, (u×v)·v = ${fmt(M.dot(cr, v))} (⊥) ${k < 1 ? `&nbsp;·&nbsp; <i>seta desenhada na escala 1:${fmt(1 / k, 1)}</i>` : ''}${m < 1e-9 ? '<br><b>u e v são paralelos: u × v = 0.</b>' : ''}`);
+  },
+  render3F(c, w, hh) {
+    const cam = this.cam, u = state.u, v = state.v, wv = state.w, O = [0, 0, 0]; cam.setView(w, hh, 10); axes3D(c, cam, 7.5);
+    const uv = M.add(u, v), uw = M.add(u, wv), vw = M.add(v, wv), s = M.add(uv, wv);
+    [[O, u, uv, v], [wv, uw, s, vw], [O, u, uw, wv], [v, uv, s, vw], [O, v, vw, wv], [u, uv, s, uw]].forEach(f => poly3(c, cam, f, 'rgba(123,44,191,.10)', null));
+    [[O,u],[O,v],[O,wv],[u,uv],[u,uw],[v,uv],[v,vw],[wv,uw],[wv,vw],[uv,s],[uw,s],[vw,s]].forEach(e => seg3(c, cam, e[0], e[1], '#8a7aa6', 1.8, [6, 4]));
+    arrow3(c, cam, O, u, C.u, 4.5); arrow3(c, cam, O, v, C.v, 4.5); arrow3(c, cam, O, wv, C.w, 4.5);
+    text3(c, cam, M.mul(1.1, u), 'u', { col: C.u, bold: true, size: 22, italic: true, math: true }); text3(c, cam, M.mul(1.1, v), 'v', { col: C.v, bold: true, size: 22, italic: true, math: true }); text3(c, cam, M.mul(1.1, wv), 'w', { col: C.w, bold: true, size: 22, italic: true, math: true });
+    const tri = M.dot(u, M.cross(v, wv)); G.text(c, `volume = ${fmt(Math.abs(tri))}`, [w / 2, 26], { pill: C.res, size: 19 });
+    G.text(c, '↻ arraste para girar', [w - 90, hh - 16], { size: 14, col: C.mut });
+    setHTML(this.info, `<span class="f"><b>u·(v × w)</b> = ${fmt(tri)}</span> &nbsp;⇒&nbsp; volume do paralelepípedo = <b>${fmt(Math.abs(tri))}</b> &nbsp;·&nbsp; ${Math.abs(tri) < 1e-9 ? '<b>u, v, w coplanares (volume 0)</b>' : tri > 0 ? 'sinal + : (u, v, w) é uma base positiva (destrógira)' : 'sinal − : (u, v, w) é uma base negativa (levógira)'}`);
+  }
+};
+
+/* =====================================================================
+   ABA 8 — SÍNTESE (estática; o mapa é um SVG clicável)
+   ===================================================================== */
+const AbaSint = { init() {}, nextStep() {} };
+
+/* =====================================================================
+   NAVEGAÇÃO ENTRE ETAPAS, LAÇO DE ANIMAÇÃO E TECLADO
+   ===================================================================== */
+const TABS = [AbaReta, AbaNum, AbaPlano, AbaEspaco, AbaGen, AbaVet, AbaOp, AbaSint];
+const TITLES = ['Reta Orientada', 'Reta Numérica', 'Plano Cartesiano', 'Espaço Cartesiano R³', 'Pontos e Distâncias', 'Vetores', 'Operações com Vetores', 'Síntese'];
+let cur = 0;
+
+function goTab(i) {
+  cur = clamp(i, 0, TABS.length - 1);
+  $$('.tab').forEach((s, k) => s.classList.toggle('active', k === cur));
+  $$('.tabbtn').forEach((b, k) => b.classList.toggle('on', k === cur));
+  $$('#prog .seg').forEach((s, k) => { s.classList.toggle('done', k < cur); s.classList.toggle('cur', k === cur); });
+  $('#etapaTxt').textContent = `Etapa ${cur + 1} de ${TABS.length}`;
+  $('#btnPrev').disabled = cur === 0; $('#btnNext').disabled = cur === TABS.length - 1;
+  try { history.replaceState(null, '', '#etapa' + (cur + 1)); } catch (e) { /* ignora (file://) */ }
+  window.scrollTo(0, 0);
+  const t = TABS[cur]; if (t.show) t.show();
+}
+
+function buildNav() {
+  const nav = $('#tabs'), prog = $('#prog');
+  TITLES.forEach((t, k) => {
+    const b = el('button', 'tabbtn', `<span class="n">${k + 1}</span>${t}`); b.onclick = () => goTab(k); nav.appendChild(b);
+    const s = el('div', 'seg'); s.title = `Etapa ${k + 1}: ${t}`; s.onclick = () => goTab(k); prog.appendChild(s);
+  });
+  $('#btnPrev').onclick = () => goTab(cur - 1); $('#btnNext').onclick = () => goTab(cur + 1);
+}
+
+let last = performance.now(), warned = false;
+function frame(now) {
+  T.dt = Math.min(60, now - last); last = now; T.now = now; T.dash = (T.dash + T.dt * 0.025) % 1000;
+  for (const s of ALLSTEPS) if (s.t < 1) s.t = Math.min(1, s.t + T.dt / 650);
+  const tab = TABS[cur];
+  if (tab && tab.render) { try { tab.render(now); } catch (e) { if (!warned) { console.error(e); warned = true; } } }
+  requestAnimationFrame(frame);
+}
+
+/* Teclado (útil ao vivo): ← → trocam de etapa · N próximo passo · P passo anterior · R resetar */
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
+  if (e.key === 'ArrowRight' && e.target.type !== 'range') goTab(cur + 1);
+  else if (e.key === 'ArrowLeft' && e.target.type !== 'range') goTab(cur - 1);
+  else if (e.key === 'n' || e.key === 'N') TABS[cur].nextStep && TABS[cur].nextStep();
+  else if (e.key === 'r' || e.key === 'R') TABS[cur].reset && TABS[cur].reset();
+  else if (/^[1-8]$/.test(e.key) && !e.ctrlKey && !e.metaKey) goTab(+e.key - 1);
+});
+window.addEventListener('resize', () => { /* os canvases se ajustam sozinhos a cada quadro */ });
+
+function main() {
+  buildNav();
+  TABS.forEach(t => t.init());
+  const m = /^#etapa(\d)$/.exec(location.hash); goTab(m ? +m[1] - 1 : 0);
+  requestAnimationFrame(frame);
+}
+document.addEventListener('DOMContentLoaded', main);
+</script>
+</body>
+</html>
